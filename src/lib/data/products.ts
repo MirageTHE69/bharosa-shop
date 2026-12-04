@@ -5,8 +5,9 @@ import { Vendor as VendorModel } from '@/lib/db/models/Vendor';
 import { serializeProduct, serializeProductWithVendor } from '@/lib/db/serialize';
 import type { Product, ProductWithVendor, ProductStatus } from '@/types/database';
 
-const VENDOR_POPULATE = { path: 'vendor_id', select: 'slug name status' };
-const CATEGORY_POPULATE = { path: 'category_id', select: 'slug name_en' };
+// Models passed explicitly so populate works in isolated serverless functions.
+const VENDOR_POPULATE = { path: 'vendor_id', select: 'slug name status', model: VendorModel };
+const CATEGORY_POPULATE = { path: 'category_id', select: 'slug name_en', model: CategoryModel };
 
 interface GetApprovedProductsOptions {
   categorySlug?: string;

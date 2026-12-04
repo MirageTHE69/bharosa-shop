@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db/connect';
 import { Order, type OrderDoc, type OrderStatus, type PaymentMethod, type PaymentStatus } from '@/lib/db/models/Order';
 import { Product } from '@/lib/db/models/Product';
+import { Vendor } from '@/lib/db/models/Vendor';
 import { MAX_QTY_PER_ITEM, shippingFor } from '@/lib/pricing';
 
 // ---------- Serialized shape used by pages ----------
@@ -104,7 +105,8 @@ async function priceItems(items: CheckoutInput['items']) {
   if (wanted.size === 0) throw new CheckoutError('Your basket is empty.');
 
   const docs = await Product.find({ _id: { $in: [...wanted.keys()] }, status: 'approved' })
-    .populate({ path: 'vendor_id', select: 'name status' })
+    // Pass the model explicitly: in a serverless function Vendor may not be registered yet.
+    .populate({ path: 'vendor_id', select: 'name status', model: Vendor })
     .lean();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const available = (docs as any[]).filter((d) => d.vendor_id?.status === 'verified');
