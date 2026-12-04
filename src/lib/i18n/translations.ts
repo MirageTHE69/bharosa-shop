@@ -64,6 +64,7 @@ export const translations: Dictionary = {
   'search.products': { en: 'Products', hi: 'उत्पाद', gu: 'ઉત્પાદનો' },
   'search.categories': { en: 'Categories', hi: 'श्रेणियाँ', gu: 'કેટેગરી' },
   'search.seeAll': { en: 'See all results for', hi: 'सभी परिणाम देखें:', gu: 'બધા પરિણામો જુઓ:' },
+  'nav.myOrders': { en: 'My Orders', hi: 'मेरे ऑर्डर', gu: 'મારા ઓર્ડર' },
   'nav.myAccount': { en: 'My Account', hi: 'मेरा खाता', gu: 'મારું ખાતું' },
   'nav.signedInAs': { en: 'Signed in as', hi: 'साइन इन है', gu: 'સાઇન ઇન છે' },
   'nav.language': { en: 'Language', hi: 'भाषा', gu: 'ભાષા' },

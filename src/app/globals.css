@@ -172,3 +172,12 @@
   background: #C4611E;
 }
 
+
+/* Order receipt printing: only the page content, not the site chrome. */
+@media print {
+  body header,
+  body footer,
+  .print-hidden-chrome {
+    display: none !important;
+  }
+}

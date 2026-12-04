@@ -1,0 +1,12 @@
+// Shipping rule shared by the cart drawer (display) and the server (charging).
+export const FREE_SHIPPING_THRESHOLD = 999;
+export const SHIPPING_FEE = 79;
+export const MAX_QTY_PER_ITEM = 20;
+
+export function shippingFor(subtotal: number): number {
+  return subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+}
+
+export function formatINR(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN')}`;
+}

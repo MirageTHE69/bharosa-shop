@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useState, useSyncExternalStore } from 'react';
+import { cartStore } from '@/lib/cart-store';
 import type { CartItem } from '@/components/CartDrawer';
 import type { Product } from '@/types/database';
 
@@ -10,6 +11,7 @@ interface AppShellContextValue {
   addToCart: (product: Product) => void;
   updateQuantity: (productId: string, delta: number) => void;
   removeItem: (productId: string) => void;
+  clearCart: () => void;
 
   isCartOpen: boolean;
   openCart: () => void;
@@ -27,13 +29,13 @@ interface AppShellContextValue {
 const AppShellContext = createContext<AppShellContextValue | null>(null);
 
 export function AppShellProvider({ children }: { children: React.ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const cartItems = useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot, cartStore.getServerSnapshot);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isSellerModalOpen, setIsSellerModalOpen] = useState(false);
 
   const addToCart = useCallback((product: Product) => {
-    setCartItems((prev) => {
+    cartStore.set((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
@@ -46,7 +48,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateQuantity = useCallback((productId: string, delta: number) => {
-    setCartItems((prev) =>
+    cartStore.set((prev) =>
       prev
         .map((item) => {
           if (item.product.id === productId) {
@@ -60,8 +62,10 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const removeItem = useCallback((productId: string) => {
-    setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
+    cartStore.set((prev) => prev.filter((item) => item.product.id !== productId));
   }, []);
+
+  const clearCart = useCallback(() => cartStore.set(() => []), []);
 
   const value: AppShellContextValue = {
     cartItems,
@@ -69,6 +73,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     addToCart,
     updateQuantity,
     removeItem,
+    clearCart,
 
     isCartOpen,
     openCart: () => setIsCartOpen(true),

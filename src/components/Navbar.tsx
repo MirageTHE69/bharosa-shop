@@ -127,15 +127,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {user ? (
             <div className="hidden lg:flex items-center gap-1">
-              <span
-                className="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-white/10 text-white text-sm font-medium max-w-[11rem]"
-                title={user.email ?? undefined}
+              <Link
+                href="/account/orders"
+                className="inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-medium max-w-[11rem] transition-colors"
+                title={`${t('nav.myOrders')} · ${user.email ?? ''}`}
               >
                 <span className="w-6 h-6 rounded-full bg-[#F9BD5E] text-[#24291F] text-xs font-bold flex items-center justify-center shrink-0 uppercase">
                   {displayName.charAt(0)}
                 </span>
                 <span className="truncate">{displayName}</span>
-              </span>
+              </Link>
               <form action={signOut}>
                 <button
                   type="submit"
@@ -208,6 +209,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="text-xs text-[#6B7263]">{t('nav.signedInAs')}</div>
                 <div className="text-sm font-semibold text-[#24291F] truncate">{user.fullName || user.email}</div>
               </div>
+              <Link
+                href="/account/orders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="ml-auto shrink-0 px-3 py-1.5 rounded-full bg-[#2A5C31] text-white text-xs font-semibold"
+              >
+                {t('nav.myOrders')}
+              </Link>
             </div>
           )}
           <nav className="flex flex-col">

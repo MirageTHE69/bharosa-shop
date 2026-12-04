@@ -3,7 +3,9 @@
 import React from 'react';
 import { X, ShoppingBag, Trash2, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 import { Product } from '@/types/database';
+import { useRouter } from 'next/navigation';
 import { DEFAULT_PRODUCT_IMAGE } from '@/lib/constants';
+import { FREE_SHIPPING_THRESHOLD, shippingFor } from '@/lib/pricing';
 
 export interface CartItem {
   product: Product;
@@ -27,13 +29,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRemoveItem,
   onOpenVerifyModal,
 }) => {
+  const router = useRouter();
   if (!isOpen) return null;
 
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const freeShippingThreshold = 999;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const isFreeShipping = subtotal >= freeShippingThreshold;
-  const shippingCost = isFreeShipping ? 0 : 79;
-  const total = subtotal + (items.length > 0 ? shippingCost : 0);
+  const shippingCost = shippingFor(subtotal);
+  const total = subtotal + shippingCost;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-[#24291F]/60 backdrop-blur-sm">
@@ -193,7 +196,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               <button
-                onClick={() => alert('Order Placed Successfully! Bharosa Verified Farm Receipt generated.')}
+                onClick={() => {
+                  onClose();
+                  router.push('/checkout');
+                }}
                 className="w-full py-3 bg-[#C4611E] hover:bg-[#A84E15] text-white font-semibold text-sm rounded-full shadow-sm hover:shadow-md transition-all flex items-center justify-center space-x-2"
               >
                 <span>Proceed to Secure Checkout</span>

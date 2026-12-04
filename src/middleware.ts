@@ -7,6 +7,14 @@ export default edgeAuth((req) => {
   const { pathname } = req.nextUrl;
   const role = req.auth?.user?.role;
 
+  if (['/checkout', '/account', '/order/'].some((p) => pathname.startsWith(p)) && !req.auth) {
+    const url = req.nextUrl.clone();
+    url.pathname = '/auth/sign-in';
+    url.search = '';
+    url.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(url);
+  }
+
   if (pathname.startsWith('/vendor')) {
     if (!req.auth) {
       const url = req.nextUrl.clone();
