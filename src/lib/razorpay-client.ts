@@ -67,7 +67,7 @@ export async function payForOrder(orderNumber: string): Promise<{ outcome: Payme
       currency: params.currency,
       name: 'Bharosa Shop',
       description: `Order ${params.orderNumber}`,
-      image: '/icon.png',
+      image: `${window.location.origin}/icon.png`,
       prefill: params.prefill,
       notes: { order_number: params.orderNumber },
       theme: { color: '#2A5C31' },

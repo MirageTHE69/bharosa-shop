@@ -85,9 +85,8 @@ export function CheckoutClient({ defaults, states, razorpayEnabled, codEnabled }
         return;
       }
 
-      // The order exists now; the basket has done its job.
-      clearCart();
       if (method === 'cod') {
+        clearCart();
         router.push(`/order/${data.orderNumber}?placed=1`);
         return;
       }
@@ -95,6 +94,9 @@ export function CheckoutClient({ defaults, states, razorpayEnabled, codEnabled }
       // Any payment problem lands on the order page, which offers "Pay now" again.
       const result = await payForOrder(data.orderNumber).catch(() => ({ outcome: 'failed' as const }));
       const flag = result.outcome === 'paid' ? 'placed=1' : 'payment=pending';
+      // Clear only after the payment step, so the page behind the Razorpay window
+      // keeps showing the order summary. An unpaid order can be paid from its page.
+      clearCart();
       router.push(`/order/${data.orderNumber}?${flag}`);
     } catch {
       setError('Network problem. Please check your connection and try again.');

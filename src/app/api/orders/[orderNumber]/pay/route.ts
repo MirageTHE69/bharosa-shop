@@ -35,7 +35,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ or
       amount: Math.round(order.total * 100),
       currency: 'INR',
       orderNumber: order.orderNumber,
-      prefill: { name: order.contact.name, email: order.contact.email, contact: order.contact.phone },
+      prefill: { name: order.contact.name, email: order.contact.email, contact: `+91${order.contact.phone}` },
     });
   } catch (err) {
     console.error('Starting payment failed:', err);
