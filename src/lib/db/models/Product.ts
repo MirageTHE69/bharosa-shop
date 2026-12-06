@@ -19,6 +19,8 @@ export interface ProductDoc extends mongoose.Document {
   farm_origin: string | null;
   rating: number;
   reviews: number;
+  unlisted: boolean;
+  free_shipping: boolean;
   status: 'draft' | 'pending_review' | 'approved' | 'rejected';
   rejection_reason: string | null;
   reviewed_at: Date | null;
@@ -47,6 +49,10 @@ const productSchema = new Schema<ProductDoc>(
     farm_origin: { type: String, default: null },
     rating: { type: Number, default: 0 },
     reviews: { type: Number, default: 0 },
+    // Hidden from listings/search/sitemap; reachable by direct link (e.g. test products).
+    unlisted: { type: Boolean, default: false },
+    // Excluded from the delivery charge.
+    free_shipping: { type: Boolean, default: false },
     status: {
       type: String,
       enum: ['draft', 'pending_review', 'approved', 'rejected'],

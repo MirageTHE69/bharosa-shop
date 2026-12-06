@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title,
     description,
     alternates: { canonical: `/product/${product.slug}` },
+    ...(product.unlisted ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title,
       description,

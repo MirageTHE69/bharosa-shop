@@ -4,7 +4,7 @@ import { connectDB } from '@/lib/db/connect';
 import { Order, type OrderDoc, type OrderStatus, type PaymentMethod, type PaymentStatus } from '@/lib/db/models/Order';
 import { Product } from '@/lib/db/models/Product';
 import { Vendor } from '@/lib/db/models/Vendor';
-import { MAX_QTY_PER_ITEM, shippingFor } from '@/lib/pricing';
+import { MAX_QTY_PER_ITEM, shippingForItems } from '@/lib/pricing';
 
 // ---------- Serialized shape used by pages ----------
 
@@ -127,7 +127,9 @@ async function priceItems(items: CheckoutInput['items']) {
     quantity: wanted.get(d._id.toString())!,
   }));
   const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
-  const shipping = shippingFor(subtotal);
+  const shipping = shippingForItems(
+    available.map((d) => ({ price: d.price, quantity: wanted.get(d._id.toString())!, freeShipping: Boolean(d.free_shipping) }))
+  );
   return { lines, subtotal, shipping, total: subtotal + shipping };
 }
 
@@ -245,4 +247,52 @@ export async function markCodPaid(id: string) {
       $push: { status_history: { status: 'payment received', at: new Date(), note: 'Cash collected on delivery' } },
     }
   );
+}
+
+// ---------- Farmer (vendor) view ----------
+
+export interface VendorOrderView extends OrderView {
+  vendorSubtotal: number;
+}
+
+// A farmer only sees orders that are real: Cash on Delivery, or online and paid
+// (refunded kept for their records). Only their own items are included.
+const VENDOR_VISIBLE = { $or: [{ payment_method: 'cod' }, { payment_status: { $in: ['paid', 'refunded'] } }] };
+
+function forVendor(view: OrderView, ownProductIds: Set<string>): VendorOrderView {
+  const items = view.items.filter((i) => ownProductIds.has(i.productId));
+  return { ...view, items, vendorSubtotal: items.reduce((s, i) => s + i.price * i.quantity, 0) };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function vendorItemIds(doc: any, vendorId: string): Set<string> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return new Set(doc.items.filter((i: any) => i.vendor_id.toString() === vendorId).map((i: any) => i.product_id.toString()));
+}
+
+export async function listOrdersForVendor(vendorId: string): Promise<VendorOrderView[]> {
+  if (!mongoose.isValidObjectId(vendorId)) return [];
+  await connectDB();
+  const docs = await Order.find({ 'items.vendor_id': vendorId, ...VENDOR_VISIBLE }).sort({ createdAt: -1 }).limit(200).lean();
+  return docs.map((d) => forVendor(toView(d), vendorItemIds(d, vendorId)));
+}
+
+export async function getOrderForVendor(orderNumber: string, vendorId: string): Promise<VendorOrderView | null> {
+  if (!mongoose.isValidObjectId(vendorId)) return null;
+  await connectDB();
+  const doc = await Order.findOne({ order_number: orderNumber, 'items.vendor_id': vendorId, ...VENDOR_VISIBLE }).lean();
+  return doc ? forVendor(toView(doc), vendorItemIds(doc, vendorId)) : null;
+}
+
+// ---------- Admin dashboard numbers ----------
+
+export async function getOrderStats() {
+  await connectDB();
+  const [toFulfil, awaitingPayment, total, revenue] = await Promise.all([
+    Order.countDocuments({ status: 'placed', $or: [{ payment_method: 'cod' }, { payment_status: 'paid' }] }),
+    Order.countDocuments({ payment_method: 'razorpay', payment_status: 'pending', status: { $ne: 'cancelled' } }),
+    Order.countDocuments({}),
+    Order.aggregate([{ $match: { payment_status: 'paid' } }, { $group: { _id: null, sum: { $sum: '$total' } } }]),
+  ]);
+  return { toFulfil, awaitingPayment, total, paidRevenue: revenue[0]?.sum ?? 0 };
 }

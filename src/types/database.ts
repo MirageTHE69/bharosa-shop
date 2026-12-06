@@ -68,6 +68,8 @@ export interface Product {
   farm_origin: string | null;
   rating: number;
   reviews: number;
+  unlisted: boolean;
+  free_shipping: boolean;
   status: ProductStatus;
   rejection_reason: string | null;
   reviewed_at: string | null;

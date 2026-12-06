@@ -26,7 +26,7 @@ export async function getApprovedProducts(
     const conn = await connectDB();
     if (!conn) return [];
 
-    const filter: Record<string, unknown> = { status: 'approved' };
+    const filter: Record<string, unknown> = { status: 'approved', unlisted: { $ne: true } };
 
     if (options.categorySlug) {
       const category = await CategoryModel.findOne({ slug: options.categorySlug }).select('_id').lean();
@@ -98,7 +98,7 @@ export async function searchApprovedProducts(query: string, limit = 48): Promise
       })
     );
 
-    const docs = await ProductModel.find({ status: 'approved', $and: wordClauses })
+    const docs = await ProductModel.find({ status: 'approved', unlisted: { $ne: true }, $and: wordClauses })
       .populate(VENDOR_POPULATE)
       .populate(CATEGORY_POPULATE)
       .sort({ rating: -1, createdAt: -1 })

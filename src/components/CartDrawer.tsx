@@ -5,7 +5,7 @@ import { X, ShoppingBag, Trash2, ArrowRight, ShieldCheck, Truck } from 'lucide-r
 import { Product } from '@/types/database';
 import { useRouter } from 'next/navigation';
 import { DEFAULT_PRODUCT_IMAGE } from '@/lib/constants';
-import { FREE_SHIPPING_THRESHOLD, shippingFor } from '@/lib/pricing';
+import { FREE_SHIPPING_THRESHOLD, shippingForItems } from '@/lib/pricing';
 
 export interface CartItem {
   product: Product;
@@ -34,8 +34,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
-  const isFreeShipping = subtotal >= freeShippingThreshold;
-  const shippingCost = shippingFor(subtotal);
+  const shippingCost = shippingForItems(items.map((i) => ({ price: i.product.price, quantity: i.quantity, freeShipping: i.product.free_shipping })));
+  const isFreeShipping = shippingCost === 0;
   const total = subtotal + shippingCost;
 
   return (
@@ -64,7 +64,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
           {/* Free Shipping Progress Indicator */}
           <div className="bg-[#F4EEE1] px-5 py-3 border-b border-[#E7E0CE] text-xs">
-            {subtotal >= freeShippingThreshold ? (
+            {isFreeShipping ? (
               <div className="flex items-center space-x-1.5 font-semibold text-[#3F7D46]">
                 <Truck className="w-4 h-4" />
                 <span>You qualify for FREE Direct Farm Shipping!</span>

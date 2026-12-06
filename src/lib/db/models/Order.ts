@@ -96,4 +96,6 @@ const orderSchema = new Schema<OrderDoc>(
   { timestamps: true }
 );
 
+orderSchema.index({ 'items.vendor_id': 1, createdAt: -1 });
+
 export const Order = models.Order || model<OrderDoc>('Order', orderSchema);

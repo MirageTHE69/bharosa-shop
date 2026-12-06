@@ -3,11 +3,15 @@ import { PlusCircle, ShieldCheck, Package, Clock, XCircle } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { getOwnVendor } from '@/lib/data/vendors';
 import { getOwnProducts } from '@/lib/data/products';
+import { listOrdersForVendor } from '@/lib/orders';
 
 export default async function VendorDashboardPage() {
   const currentUser = await getCurrentUser();
   const vendor = currentUser ? await getOwnVendor(currentUser.id) : null;
-  const products = vendor ? await getOwnProducts(vendor.id) : [];
+  const [products, orders] = vendor
+    ? await Promise.all([getOwnProducts(vendor.id), listOrdersForVendor(vendor.id).catch(() => [])])
+    : [[], []];
+  const newOrders = orders.filter((o) => o.status === 'placed' || o.status === 'confirmed').length;
 
   const counts = {
     approved: products.filter((p) => p.status === 'approved').length,
@@ -32,6 +36,23 @@ export default async function VendorDashboardPage() {
           <StatCard label="Drafts" value={counts.draft} icon={Package} tone="neutral" />
           <StatCard label="Rejected" value={counts.rejected} icon={XCircle} tone="red" />
         </div>
+      )}
+
+      {vendor && (
+        <Link
+          href="/vendor/orders"
+          className="flex items-center justify-between bg-white rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-[#24291F]">Orders</span>
+            <span className="block text-xs text-[#6B7263]">
+              {newOrders > 0 ? `${newOrders} order${newOrders === 1 ? '' : 's'} to prepare` : `${orders.length} total · nothing waiting`}
+            </span>
+          </span>
+          <span className={`px-3 py-1 rounded-full text-sm font-bold ${newOrders > 0 ? 'bg-[#FDF1E8] text-[#C4611E]' : 'bg-[#F4EEE1] text-[#6B7263]'}`}>
+            {newOrders}
+          </span>
+        </Link>
       )}
 
       {vendor?.status === 'verified' && (

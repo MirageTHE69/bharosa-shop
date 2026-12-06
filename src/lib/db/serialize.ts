@@ -84,6 +84,8 @@ export function serializeProduct(doc: any): Product {
     farm_origin: doc.farm_origin ?? null,
     rating: doc.rating ?? 0,
     reviews: doc.reviews ?? 0,
+    unlisted: Boolean(doc.unlisted),
+    free_shipping: Boolean(doc.free_shipping),
     status: doc.status,
     rejection_reason: doc.rejection_reason ?? null,
     reviewed_at: doc.reviewed_at ? new Date(doc.reviewed_at).toISOString() : null,

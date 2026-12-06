@@ -1,10 +1,12 @@
 import Link from 'next/link';
-import { Users, Package, Clock } from 'lucide-react';
+import { Users, Package, Clock, ShoppingBag, CreditCard, IndianRupee } from 'lucide-react';
+import { getOrderStats } from '@/lib/orders';
+import { formatINR } from '@/lib/pricing';
 import { getAllVendors } from '@/lib/data/vendors';
 import { getAllProductsForAdmin } from '@/lib/data/products';
 
 export default async function AdminDashboardPage() {
-  const [vendors, products] = await Promise.all([getAllVendors(), getAllProductsForAdmin()]);
+  const [vendors, products, orderStats] = await Promise.all([getAllVendors(), getAllProductsForAdmin(), getOrderStats()]);
 
   const pendingVendors = vendors.filter((v) => v.status === 'pending').length;
   const pendingProducts = products.filter((p) => p.status === 'pending_review').length;
@@ -12,6 +14,18 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-serif-display text-2xl font-bold text-[#24291F]">Admin Dashboard</h1>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard
+          label="Orders to fulfil"
+          value={orderStats.toFulfil}
+          icon={ShoppingBag}
+          href="/admin/orders?status=placed"
+          highlight={orderStats.toFulfil > 0}
+        />
+        <StatCard label="Online payments pending" value={orderStats.awaitingPayment} icon={CreditCard} href="/admin/orders?payment=pending" />
+        <StatCard label={`Paid revenue · ${orderStats.total} orders`} value={formatINR(orderStats.paidRevenue)} icon={IndianRupee} href="/admin/orders" />
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="Total Vendors" value={vendors.length} icon={Users} href="/admin/vendors" />
@@ -42,7 +56,7 @@ function StatCard({
   highlight,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   icon: React.ElementType;
   href: string;
   highlight?: boolean;

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Banknote, CreditCard, Loader2, Lock, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { useAppShell } from '@/context/AppShellContext';
 import { DEFAULT_PRODUCT_IMAGE } from '@/lib/constants';
-import { FREE_SHIPPING_THRESHOLD, formatINR, shippingFor } from '@/lib/pricing';
+import { FREE_SHIPPING_THRESHOLD, formatINR, shippingForItems } from '@/lib/pricing';
 import { payForOrder } from '@/lib/razorpay-client';
 
 interface CheckoutClientProps {
@@ -28,7 +28,7 @@ export function CheckoutClient({ defaults, states, razorpayEnabled, codEnabled }
   const [error, setError] = useState<string | null>(null);
 
   const subtotal = cartItems.reduce((s, i) => s + i.product.price * i.quantity, 0);
-  const shipping = shippingFor(subtotal);
+  const shipping = shippingForItems(cartItems.map((i) => ({ price: i.product.price, quantity: i.quantity, freeShipping: i.product.free_shipping })));
   const total = subtotal + shipping;
   const noPaymentAvailable = !razorpayEnabled && !codEnabled;
   // The basket lives in localStorage, so it is only known after hydration.

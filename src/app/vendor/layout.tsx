@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Package, PlusCircle, UserCircle, Home } from 'lucide-react';
+import { LayoutDashboard, Package, PlusCircle, UserCircle, Home, ShoppingBag } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { getOwnVendor } from '@/lib/data/vendors';
 
 const navItems = [
   { href: '/vendor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/vendor/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/vendor/products', label: 'My Products', icon: Package },
   { href: '/vendor/products/new', label: 'Add Product', icon: PlusCircle },
   { href: '/vendor/profile', label: 'Profile', icon: UserCircle },
