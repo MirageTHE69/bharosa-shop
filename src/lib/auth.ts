@@ -1,4 +1,5 @@
 import NextAuth from 'next-auth';
+import { unstable_rethrow } from 'next/navigation';
 import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { authConfig } from '@/lib/auth-edge';
@@ -66,6 +67,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       },
     };
   } catch (err) {
+    // Let Next.js handle its own control-flow signals (e.g. "this page is dynamic").
+    unstable_rethrow(err);
     console.error('Error fetching session in getCurrentUser:', err);
     return null;
   }
