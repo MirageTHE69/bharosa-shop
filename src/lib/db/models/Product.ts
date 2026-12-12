@@ -67,6 +67,6 @@ const productSchema = new Schema<ProductDoc>(
 
 productSchema.index({ vendor_id: 1 });
 productSchema.index({ category_id: 1 });
-productSchema.index({ status: 1 });
+productSchema.index({ status: 1, rating: -1, createdAt: -1, _id: -1 });
 
 export const Product = models.Product || model<ProductDoc>('Product', productSchema);

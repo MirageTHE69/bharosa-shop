@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Users, Package, Home, ShoppingBag } from 'lucide-react';
+import { LayoutDashboard, Users, Package, Home, ShoppingBag, Settings } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 
 const navItems = [
@@ -9,6 +9,7 @@ const navItems = [
   { href: '/admin/vendors', label: 'Vendors', icon: Users },
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+  { href: '/account/settings', label: 'Account Settings', icon: Settings },
 ];
 
 // Private pages: keep them out of search results.

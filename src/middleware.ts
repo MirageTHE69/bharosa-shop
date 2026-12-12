@@ -7,33 +7,22 @@ export default edgeAuth((req) => {
   const { pathname } = req.nextUrl;
   const role = req.auth?.user?.role;
 
-  if (['/checkout', '/account', '/order/'].some((p) => pathname.startsWith(p)) && !req.auth) {
+  if (!req.auth?.user) {
     const url = req.nextUrl.clone();
+    const redirectTo = pathname + url.search;
     url.pathname = '/auth/sign-in';
     url.search = '';
-    url.searchParams.set('redirect', pathname);
+    url.searchParams.set('redirect', redirectTo);
     return NextResponse.redirect(url);
   }
 
   if (pathname.startsWith('/vendor')) {
-    if (!req.auth) {
-      const url = req.nextUrl.clone();
-      url.pathname = '/auth/sign-in';
-      url.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(url);
-    }
     if (role !== 'vendor' && role !== 'admin') {
       return NextResponse.redirect(new URL('/', req.nextUrl));
     }
   }
 
   if (pathname.startsWith('/admin')) {
-    if (!req.auth) {
-      const url = req.nextUrl.clone();
-      url.pathname = '/auth/sign-in';
-      url.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(url);
-    }
     if (role !== 'admin') {
       return NextResponse.redirect(new URL('/', req.nextUrl));
     }
@@ -43,5 +32,5 @@ export default edgeAuth((req) => {
 });
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/checkout', '/account/:path*', '/order/:path*', '/vendor/:path*', '/admin/:path*'],
 };

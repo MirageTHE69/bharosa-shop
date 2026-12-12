@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Search, ShieldCheck, Menu, X, ChevronRight, Store, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { ShoppingBag, Search, ShieldCheck, Menu, X, ChevronRight, Store, User, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { signOut } from '@/lib/actions/auth';
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageToggle } from '@/components/LanguageToggle';
@@ -137,6 +137,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
                 <span className="truncate">{displayName}</span>
               </Link>
+              <Link href="/account/settings" title={t('nav.accountSettings')} aria-label={t('nav.accountSettings')} className="rounded-lg p-2 text-white/90 hover:bg-white/15">
+                <Settings className="w-4 h-4" />
+              </Link>
               <form action={signOut}>
                 <button
                   type="submit"
@@ -219,6 +222,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
           <nav className="flex flex-col">
+            {user && (
+              <Link
+                href="/account/settings"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between border-b border-[#E7E0CE] py-2.5 text-base font-medium text-[#24291F] hover:text-[#C4611E]"
+              >
+                {t('nav.accountSettings')}
+                <ChevronRight className="w-4 h-4 text-[#6B7263]" />
+              </Link>
+            )}
             {navLinks.map((link) => (
               <Link
                 key={link.href}

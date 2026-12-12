@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Package, PlusCircle, UserCircle, Home, ShoppingBag } from 'lucide-react';
+import { LayoutDashboard, Package, PlusCircle, UserCircle, Home, ShoppingBag, Settings } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { getOwnVendor } from '@/lib/data/vendors';
 
@@ -11,6 +11,7 @@ const navItems = [
   { href: '/vendor/products', label: 'My Products', icon: Package },
   { href: '/vendor/products/new', label: 'Add Product', icon: PlusCircle },
   { href: '/vendor/profile', label: 'Profile', icon: UserCircle },
+  { href: '/account/settings', label: 'Account Settings', icon: Settings },
 ];
 
 // Private pages: keep them out of search results.

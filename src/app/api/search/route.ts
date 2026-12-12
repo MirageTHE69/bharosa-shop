@@ -16,9 +16,10 @@ export async function GET(request: Request) {
 
   try {
     const lower = q.toLowerCase();
+    const categoriesPromise = getAllCategories();
     const [products, categories] = await Promise.all([
-      searchApprovedProducts(q, SUGGESTION_LIMIT),
-      getAllCategories(),
+      searchApprovedProducts(q, SUGGESTION_LIMIT, categoriesPromise),
+      categoriesPromise,
     ]);
 
     return NextResponse.json(

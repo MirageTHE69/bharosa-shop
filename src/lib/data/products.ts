@@ -3,7 +3,8 @@ import { Product as ProductModel } from '@/lib/db/models/Product';
 import { Category as CategoryModel } from '@/lib/db/models/Category';
 import { Vendor as VendorModel } from '@/lib/db/models/Vendor';
 import { serializeProduct, serializeProductWithVendor } from '@/lib/db/serialize';
-import type { Product, ProductWithVendor, ProductStatus } from '@/types/database';
+import { getAllCategories } from '@/lib/data/categories';
+import type { Category, Product, ProductWithVendor, ProductStatus } from '@/types/database';
 
 // Models passed explicitly so populate works in isolated serverless functions.
 const VENDOR_POPULATE = { path: 'vendor_id', select: 'slug name status', model: VendorModel };
@@ -67,52 +68,66 @@ function escapeRegex(text: string): string {
 // Storefront search: matches every word of the query (in any order) against the
 // product's titles, description and farm origin, or its category / farmer name.
 // Same visibility rules as getApprovedProducts.
-export async function searchApprovedProducts(query: string, limit = 48): Promise<ProductWithVendor[]> {
-  const words = query.trim().split(/\s+/).filter(Boolean).slice(0, 6);
+export async function searchApprovedProducts(
+  query: string,
+  limit = 48,
+  categoriesPromise?: Promise<Category[]>
+): Promise<ProductWithVendor[]> {
+  const words = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))].slice(0, 6);
   if (words.length === 0) return [];
 
-  try {
-    const conn = await connectDB();
-    if (!conn) return [];
+  const [categories, vendors] = await Promise.all([
+    categoriesPromise ?? getAllCategories(),
+    connectDB().then((conn) => conn
+      ? VendorModel.find({ status: 'verified' }).select('slug name hindi_name status').lean().exec()
+      : []),
+  ]);
+  if (vendors.length === 0) return [];
 
-    const wordClauses = await Promise.all(
-      words.map(async (word) => {
-        // Also match the singular, so "oils" finds "Mustard Oil".
-        const forms = [word];
-        if (word.length > 3 && /s$/i.test(word)) forms.push(word.slice(0, -1));
-        const rx = new RegExp(forms.map(escapeRegex).join('|'), 'i');
-        const [categoryIds, vendorIds] = await Promise.all([
-          CategoryModel.find({ $or: [{ name_en: rx }, { name_hi: rx }, { slug: rx }] }).distinct('_id'),
-          VendorModel.find({ status: 'verified', $or: [{ name: rx }, { hindi_name: rx }] }).distinct('_id'),
-        ]);
-        return {
-          $or: [
-            { title: rx },
-            { hindi_title: rx },
-            { description: rx },
-            { farm_origin: rx },
-            { category_id: { $in: categoryIds } },
-            { vendor_id: { $in: vendorIds } },
-          ],
-        };
-      })
-    );
+  const wordClauses = words.map((word) => {
+    // A plural already contains its singular as a prefix.
+    const term = word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word;
+    const rx = new RegExp(escapeRegex(term), 'i');
+    const categoryIds = categories
+      .filter((c) => [c.name_en, c.name_hi ?? '', c.slug].some((name) => rx.test(name)))
+      .map((c) => c.id);
+    const vendorIds = vendors
+      .filter((v) => [v.name, v.hindi_name ?? ''].some((name) => rx.test(name)))
+      .map((v) => v._id);
+    return {
+      $or: [
+        { title: rx },
+        { hindi_title: rx },
+        { description: rx },
+        { farm_origin: rx },
+        ...(categoryIds.length ? [{ category_id: { $in: categoryIds } }] : []),
+        ...(vendorIds.length ? [{ vendor_id: { $in: vendorIds } }] : []),
+      ],
+    };
+  });
 
-    const docs = await ProductModel.find({ status: 'approved', unlisted: { $ne: true }, $and: wordClauses })
-      .populate(VENDOR_POPULATE)
-      .populate(CATEGORY_POPULATE)
-      .sort({ rating: -1, createdAt: -1 })
-      .limit(limit)
-      .lean();
+  const docs = await ProductModel.find({
+    status: 'approved',
+    unlisted: { $ne: true },
+    vendor_id: { $in: vendors.map((vendor) => vendor._id) },
+    $and: wordClauses,
+  })
+    .sort({ rating: -1, createdAt: -1, _id: -1 })
+    .limit(limit)
+    .lean();
 
-    return docs
-      .filter((d) => (d.vendor_id as unknown as { status: string } | null)?.status === 'verified')
-      .map(serializeProductWithVendor);
-  } catch (err) {
-    rethrowIfDatabaseDown(err);
-    console.error(`Error searching products for "${query}":`, err);
-    return [];
-  }
+  const vendorsById = new Map(vendors.map((vendor) => [String(vendor._id), vendor]));
+  const categoriesById = new Map(categories.map((category) => [category.id, category]));
+  return docs.map((doc) => {
+    const category = categoriesById.get(String(doc.category_id));
+    return serializeProductWithVendor({
+      ...doc,
+      vendor_id: vendorsById.get(String(doc.vendor_id)),
+      category_id: category
+        ? { _id: category.id, slug: category.slug, name_en: category.name_en }
+        : { _id: doc.category_id },
+    });
+  });
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductWithVendor | null> {

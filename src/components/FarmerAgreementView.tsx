@@ -137,7 +137,7 @@ export function FarmerAgreementView() {
 
         {/* Clauses */}
         {AGREEMENT_CLAUSES.map((clause, idx) => (
-          <article key={clause.id} className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm">
+          <article key={clause.id} id={clause.id} className="scroll-mt-36 bg-white rounded-3xl p-6 sm:p-8 shadow-sm">
             <div className="flex items-start gap-4">
               <span className="shrink-0 w-9 h-9 rounded-full bg-[#F4EEE1] text-[#3F7D46] font-serif-display font-bold flex items-center justify-center">
                 {idx + 1}

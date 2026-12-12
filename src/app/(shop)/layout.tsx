@@ -3,8 +3,10 @@ import { getCurrentUser } from '@/lib/auth';
 import { getApprovedProducts } from '@/lib/data/products';
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const currentUser = await getCurrentUser();
-  const verifyProducts = await getApprovedProducts({ limit: 8 }).catch(() => []);
+  const [currentUser, verifyProducts] = await Promise.all([
+    getCurrentUser(),
+    getApprovedProducts({ limit: 8 }).catch(() => []),
+  ]);
 
   return (
     <ShopChrome

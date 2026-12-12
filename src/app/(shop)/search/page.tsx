@@ -1,16 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Form from 'next/form';
 import { Search } from 'lucide-react';
 import { searchApprovedProducts } from '@/lib/data/products';
 import { getAllCategories } from '@/lib/data/categories';
 import { ProductCard } from '@/components/ProductCard';
 
 interface SearchPageProps {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
+}
+
+function readQuery(q?: string | string[]) {
+  return (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 80) ?? '';
 }
 
 export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
-  const q = (await searchParams).q?.trim();
+  const q = readQuery((await searchParams).q);
   return {
     title: q ? `Search: ${q}` : 'Search',
     robots: { index: false, follow: true },
@@ -18,16 +23,17 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const q = ((await searchParams).q ?? '').trim().slice(0, 80);
+  const q = readQuery((await searchParams).q);
+  const categoriesPromise = getAllCategories();
   const [results, categories] = await Promise.all([
-    q ? searchApprovedProducts(q) : Promise.resolve([]),
-    getAllCategories(),
+    q ? searchApprovedProducts(q, 48, categoriesPromise) : Promise.resolve([]),
+    categoriesPromise,
   ]);
 
   return (
     <div className="bg-[#FBF9F4] min-h-[60vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <form action="/search" method="get" role="search" className="max-w-2xl">
+        <Form action="/search" role="search" className="max-w-2xl">
           <label htmlFor="search-page-input" className="sr-only">Search products</label>
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7263]" />
@@ -36,6 +42,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               type="search"
               name="q"
               defaultValue={q}
+              maxLength={80}
               placeholder="Search ghee, honey, turmeric, millets…"
               className="w-full pl-12 pr-28 py-3.5 rounded-full bg-white border border-[#E7E0CE] text-[#24291F] placeholder-[#6B7263] focus:outline-none focus:border-[#3F7D46]"
             />
@@ -46,7 +53,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               Search
             </button>
           </div>
-        </form>
+        </Form>
 
         <div className="mt-8 mb-6">
           {q ? (

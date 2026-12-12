@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUp, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
 import { TrustSealBadge } from './TrustSealBadge';
 import { useLanguage } from '@/context/LanguageContext';
+import { SUPPORT_EMAIL } from '@/lib/constants';
 
 interface FooterProps {
   onOpenVerifyModal: () => void;
@@ -92,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="w-3.5 h-3.5 shrink-0" />
-                <a href="mailto:info@bharosa.shop" className="hover:text-white transition-colors">info@bharosa.shop</a>
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-white transition-colors">{SUPPORT_EMAIL}</a>
               </li>
               <li className="flex items-start space-x-2">
                 <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -138,8 +139,8 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-white/50 gap-4">
           <p className={fontClass}>© {new Date().getFullYear()} Bharosa Shop Marketplace Pvt Ltd. {t('footer.rightsReserved')}</p>
           <div className={`flex items-center space-x-4 ${fontClass}`}>
-            <a href="#" className="hover:text-white transition-colors">{t('footer.privacyPolicy')}</a>
-            <a href="#" className="hover:text-white transition-colors">{t('footer.labVettingTerms')}</a>
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">{t('footer.privacyPolicy')}</Link>
+            <Link href="/farmer-agreement#lab-testing" className="hover:text-white transition-colors">{t('footer.labVettingTerms')}</Link>
           </div>
         </div>
 

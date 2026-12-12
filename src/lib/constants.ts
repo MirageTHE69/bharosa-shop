@@ -1,3 +1,5 @@
+export const SUPPORT_EMAIL = 'info@bharosa.shop';
+
 export const DEFAULT_PRODUCT_IMAGE =
   'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80';
 export const DEFAULT_VENDOR_AVATAR =

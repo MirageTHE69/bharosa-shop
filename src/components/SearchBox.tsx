@@ -29,7 +29,7 @@ interface SearchBoxProps {
 }
 
 const MIN_CHARS = 2;
-const DEBOUNCE_MS = 220;
+const DEBOUNCE_MS = 150;
 
 // Header search: shows instant suggestions while typing; Enter, the search
 // button or "See all results" opens the full /search page.
@@ -46,7 +46,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
   const [query, setQuery] = useState(urlQuery);
   const [syncedUrlQuery, setSyncedUrlQuery] = useState(urlQuery);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [products, setProducts] = useState<ProductSuggestion[]>([]);
   const [categories, setCategories] = useState<CategorySuggestion[]>([]);
   const [fetchedFor, setFetchedFor] = useState('');
@@ -59,35 +59,38 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
   }
 
   const trimmed = query.trim();
+  const showPanel = open && trimmed.length >= MIN_CHARS;
+  const ready = fetchedFor === trimmed;
 
   // Debounced suggestions fetch; stale requests are aborted.
   useEffect(() => {
-    if (trimmed.length < MIN_CHARS) return;
+    if (!showPanel || ready) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setLoading(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        if (!res.ok) throw new Error('Suggestions unavailable');
         const data = await res.json();
+        if (controller.signal.aborted) return;
         setProducts(data.products ?? []);
         setCategories(data.categories ?? []);
+        setFailed(false);
         setFetchedFor(trimmed);
         setActive(-1);
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
+      } catch {
+        if (!controller.signal.aborted) {
           setProducts([]);
           setCategories([]);
+          setFailed(true);
           setFetchedFor(trimmed);
         }
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
       }
     }, DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [trimmed]);
+  }, [ready, showPanel, trimmed]);
 
   // Close when clicking outside.
   useEffect(() => {
@@ -98,8 +101,6 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
-  const showPanel = open && trimmed.length >= MIN_CHARS;
-  const ready = fetchedFor === trimmed;
   // Keyboard-navigable rows: products, then categories, then "see all".
   const rows = ready
     ? [
@@ -111,6 +112,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
 
   const go = (href: string) => {
     setOpen(false);
+    setActive(-1);
     inputRef.current?.blur();
     onNavigate?.();
     router.push(href);
@@ -118,7 +120,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (active >= 0 && rows[active]) return go(rows[active].href);
+    if (showPanel && active >= 0 && rows[active]) return go(rows[active].href);
     if (!trimmed) return inputRef.current?.focus();
     go(`/search?q=${encodeURIComponent(trimmed)}`);
   };
@@ -126,12 +128,13 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
       setOpen(false);
+      setActive(-1);
       return;
     }
     if (!rows.length || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     e.preventDefault();
     setOpen(true);
-    setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % rows.length : (i - 1 + rows.length) % rows.length));
+    setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % rows.length : (i <= 0 ? rows.length - 1 : i - 1)));
   };
 
   const rowClass = (i: number) =>
@@ -145,12 +148,18 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
           ref={inputRef}
           type="search"
           name="q"
+          maxLength={80}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
+            setActive(-1);
+            if (failed) setFetchedFor('');
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            if (failed) setFetchedFor('');
+          }}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           aria-label={placeholder}
@@ -158,7 +167,8 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
           enterKeyHint="search"
           role="combobox"
           aria-expanded={showPanel}
-          aria-controls={listId}
+          aria-controls={showPanel ? listId : undefined}
+          aria-activedescendant={showPanel && rows[active] ? `${listId}-${active}` : undefined}
           aria-autocomplete="list"
           className="w-full pl-9 pr-20 py-2 rounded-lg bg-white border border-transparent text-sm text-[#24291F] placeholder-[#6B7263] focus:outline-none focus:border-[#C4611E] transition-colors [&::-webkit-search-cancel-button]:hidden"
         />
@@ -180,7 +190,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
           className="absolute right-1 top-1/2 -translate-y-1/2 h-[calc(100%-8px)] px-2.5 rounded-md bg-[#2A5C31] hover:bg-[#1F4725] text-white flex items-center justify-center transition-colors"
           aria-label={t('search.submit')}
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+          {showPanel && !ready ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
         </button>
       </form>
 
@@ -199,7 +209,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
             <>
               {products.length === 0 && categories.length === 0 && (
                 <div className="px-3 py-3 text-sm text-[#6B7263]">
-                  {t('search.noMatches')} “{trimmed}”
+                  {failed ? t('search.unavailable') : `${t('search.noMatches')} “${trimmed}”`}
                 </div>
               )}
 
@@ -209,7 +219,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
                 </div>
               )}
               {products.map((p, i) => (
-                <Link key={p.slug} href={`/product/${p.slug}`} onClick={(e) => { e.preventDefault(); go(`/product/${p.slug}`); }} role="option" aria-selected={i === active} className={rowClass(i)}>
+                <Link key={p.slug} id={`${listId}-${i}`} href={`/product/${p.slug}`} prefetch={false} onClick={(e) => { e.preventDefault(); go(`/product/${p.slug}`); }} role="option" aria-selected={i === active} className={rowClass(i)}>
                   <img src={p.imageUrl ?? DEFAULT_PRODUCT_IMAGE} alt="" className="w-11 h-11 rounded-lg object-cover bg-[#F4EEE1] shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-[#24291F] truncate">{p.title}</span>
@@ -229,7 +239,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
               {categories.map((c, j) => {
                 const i = products.length + j;
                 return (
-                  <Link key={c.slug} href={`/category/${c.slug}`} onClick={(e) => { e.preventDefault(); go(`/category/${c.slug}`); }} role="option" aria-selected={i === active} className={rowClass(i)}>
+                  <Link key={c.slug} id={`${listId}-${i}`} href={`/category/${c.slug}`} prefetch={false} onClick={(e) => { e.preventDefault(); go(`/category/${c.slug}`); }} role="option" aria-selected={i === active} className={rowClass(i)}>
                     <span className="w-8 h-8 rounded-lg bg-[#EEF5EA] text-[#2A5C31] flex items-center justify-center shrink-0">
                       <LayoutGrid className="w-4 h-4" />
                     </span>
@@ -239,6 +249,7 @@ export function SearchBox({ placeholder, className = '', onNavigate }: SearchBox
               })}
 
               <Link
+                id={`${listId}-${rows.length - 1}`}
                 href={`/search?q=${encodeURIComponent(trimmed)}`}
                 onClick={(e) => { e.preventDefault(); go(`/search?q=${encodeURIComponent(trimmed)}`); }}
                 role="option"
