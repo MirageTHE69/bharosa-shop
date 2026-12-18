@@ -1,9 +1,8 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MapPin, Star } from 'lucide-react';
-import { getVendorBySlug } from '@/lib/data/vendors';
-import { getApprovedProducts } from '@/lib/data/products';
+import { MapPin } from 'lucide-react';
+import { getCachedApprovedProducts, getCachedVendorBySlug } from '@/lib/data/cache';
 import { TrustSealBadge } from '@/components/TrustSealBadge';
 import { ProductCard } from '@/components/ProductCard';
 import { DEFAULT_FARM_IMAGE, DEFAULT_VENDOR_AVATAR } from '@/lib/constants';
@@ -14,7 +13,7 @@ interface FarmerPageProps {
 }
 
 // Deduplicates the lookup shared by generateMetadata and the page render.
-const getVendor = cache(getVendorBySlug);
+const getVendor = cache(getCachedVendorBySlug);
 
 export async function generateMetadata({ params }: FarmerPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -46,7 +45,7 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
   const vendor = await getVendor(slug);
   if (!vendor) notFound();
 
-  const products = await getApprovedProducts({ vendorSlug: slug });
+  const products = await getCachedApprovedProducts({ vendorSlug: slug });
 
   return (
     <div className="bg-[#FBF9F4]">
@@ -86,10 +85,6 @@ export default async function FarmerPage({ params }: FarmerPageProps) {
                 <span>{vendor.location}, {vendor.state}</span>
               </div>
 
-              <div className="flex items-center space-x-1.5 text-sm font-semibold text-[#24291F]">
-                <Star className="w-4 h-4 text-[#C4611E] fill-current" />
-                <span>{vendor.rating} rating · {vendor.review_count} reviews</span>
-              </div>
 
               <div className="pt-3 border-t border-[#E7E0CE] space-y-2 text-xs">
                 <div className="flex items-center justify-between">

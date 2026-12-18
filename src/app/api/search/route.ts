@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { searchApprovedProducts } from '@/lib/data/products';
 import { getAllCategories } from '@/lib/data/categories';
+import { getCachedActiveCategories } from '@/lib/data/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,8 @@ export async function GET(request: Request) {
     const categoriesPromise = getAllCategories();
     const [products, categories] = await Promise.all([
       searchApprovedProducts(q, SUGGESTION_LIMIT, categoriesPromise),
-      categoriesPromise,
+      // Suggest only categories that currently have products.
+      getCachedActiveCategories().catch(() => []),
     ]);
 
     return NextResponse.json(

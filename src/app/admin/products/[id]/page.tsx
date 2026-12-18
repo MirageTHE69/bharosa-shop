@@ -122,6 +122,7 @@ export default async function AdminProductDetailPage({ params }: AdminProductDet
           initialValues={product}
           submitLabel="Save Changes"
           helperText="Changes save immediately and do not affect this product's review status."
+          showAdminOptions
         />
       </div>
     </div>

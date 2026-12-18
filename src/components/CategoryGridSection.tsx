@@ -5,6 +5,7 @@ import type { Category } from '@/types/database';
 import { DEFAULT_PRODUCT_IMAGE } from '@/lib/constants';
 import { useLanguage } from '@/context/LanguageContext';
 import { Reveal } from '@/components/Reveal';
+import { categoryName } from '@/lib/i18n/category-names';
 
 interface CategoryGridSectionProps {
   categories: Category[];
@@ -18,7 +19,7 @@ const CATEGORY_GROUPS: { key: string; titleKey: string; slugs: string[] }[] = [
 ];
 
 export function CategoryGridSection({ categories }: CategoryGridSectionProps) {
-  const { t, fontClass } = useLanguage();
+  const { t, lang, fontClass } = useLanguage();
 
   const grouped = new Set(CATEGORY_GROUPS.flatMap((g) => g.slugs));
   const groups = [
@@ -69,8 +70,8 @@ export function CategoryGridSection({ categories }: CategoryGridSectionProps) {
                           loading="lazy"
                         />
                       </div>
-                      <span className="mt-2 text-center text-xs sm:text-sm font-semibold leading-tight text-[#24291F] line-clamp-2 transition-colors group-hover:text-[#3F7D46]">
-                        {cat.name_en}
+                      <span className={`mt-2 text-center text-xs sm:text-sm font-semibold leading-tight text-[#24291F] line-clamp-2 transition-colors group-hover:text-[#3F7D46] ${fontClass}`}>
+                        {categoryName(cat, lang)}
                       </span>
                     </Link>
                   </Reveal>

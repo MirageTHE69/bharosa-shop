@@ -12,6 +12,8 @@ interface ProductFormProps {
   initialValues?: Product;
   submitLabel: string;
   helperText?: string;
+  /** Admin edit form: show the hidden-product and free-delivery switches. */
+  showAdminOptions?: boolean;
 }
 
 const initialState: ActionResult = {};
@@ -22,6 +24,7 @@ export function ProductForm({
   initialValues,
   submitLabel,
   helperText = "Submitting sends this product for admin review. It won't appear on the storefront until approved.",
+  showAdminOptions = false,
 }: ProductFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
@@ -138,6 +141,18 @@ export function ProductForm({
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold text-[#6B7263] mb-1">Batch Code</label>
+            <input
+              type="text"
+              name="batchCode"
+              defaultValue={initialValues?.batch_code ?? ''}
+              placeholder="e.g. BHAROSA-2026-GHEE-14"
+              maxLength={40}
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4EEE1] border border-transparent text-sm text-[#24291F] uppercase focus:ring-2 focus:ring-[#3F7D46] focus:outline-none"
+            />
+            <p className="mt-1 text-[11px] text-[#6B7263]">Printed on the pack. Customers can check it in Verify Batch.</p>
+          </div>
+          <div>
             <label className="block text-xs font-semibold text-[#6B7263] mb-1">Harvest Date</label>
             <input
               type="text"
@@ -159,6 +174,26 @@ export function ProductForm({
           </div>
         </div>
       </div>
+
+      {showAdminOptions && (
+        <div className="rounded-2xl border border-[#E7E0CE] bg-[#FBF9F4] p-4 space-y-3">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#6B7263]">Visibility &amp; delivery (admin only)</div>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="unlisted" defaultChecked={initialValues?.unlisted ?? false} className="mt-0.5 w-4 h-4 accent-[#2A5C31]" />
+            <span>
+              <span className="block text-sm font-semibold text-[#24291F]">Hidden (unlisted)</span>
+              <span className="block text-xs text-[#6B7263]">Not shown in the shop, categories, search or Google. Anyone with the direct link can still buy it.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="freeShipping" defaultChecked={initialValues?.free_shipping ?? false} className="mt-0.5 w-4 h-4 accent-[#2A5C31]" />
+            <span>
+              <span className="block text-sm font-semibold text-[#24291F]">Free delivery</span>
+              <span className="block text-xs text-[#6B7263]">No delivery charge for this product (if the whole basket is free-delivery items).</span>
+            </span>
+          </label>
+        </div>
+      )}
 
       {state.error && (
         <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">

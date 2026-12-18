@@ -8,15 +8,16 @@ import { CartDrawer } from '@/components/CartDrawer';
 import { VerificationModal } from '@/components/VerificationModal';
 import { SellerRegistrationModal } from '@/components/SellerRegistrationModal';
 import { useAppShell } from '@/context/AppShellContext';
-import type { ProfileRole, ProductWithVendor } from '@/types/database';
+import type { Category, ProfileRole, ProductWithVendor } from '@/types/database';
 
 interface ShopChromeProps {
   children: React.ReactNode;
   user: { fullName: string | null; email: string | null; role: ProfileRole } | null;
   verifyProducts: ProductWithVendor[];
+  footerCategories: Category[];
 }
 
-export function ShopChrome({ children, user, verifyProducts }: ShopChromeProps) {
+export function ShopChrome({ children, user, verifyProducts, footerCategories }: ShopChromeProps) {
   const {
     cartItems,
     cartCount,
@@ -46,7 +47,7 @@ export function ShopChrome({ children, user, verifyProducts }: ShopChromeProps) 
 
       <main className="flex-grow">{children}</main>
 
-      <Footer onOpenVerifyModal={openVerifyModal} onOpenSellerModal={openSellerModal} />
+      <Footer onOpenVerifyModal={openVerifyModal} onOpenSellerModal={openSellerModal} categories={footerCategories} />
 
       <VerificationModal
         isOpen={isVerifyModalOpen}

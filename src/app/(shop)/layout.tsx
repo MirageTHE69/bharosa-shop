@@ -1,17 +1,19 @@
 import { ShopChrome } from '@/components/ShopChrome';
 import { getCurrentUser } from '@/lib/auth';
-import { getApprovedProducts } from '@/lib/data/products';
+import { getCachedActiveCategories, getCachedApprovedProducts } from '@/lib/data/cache';
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const [currentUser, verifyProducts] = await Promise.all([
+  const [currentUser, verifyProducts, footerCategories] = await Promise.all([
     getCurrentUser(),
-    getApprovedProducts({ limit: 8 }).catch(() => []),
+    getCachedApprovedProducts({ limit: 8 }).catch(() => []),
+    getCachedActiveCategories().catch(() => []),
   ]);
 
   return (
     <ShopChrome
       user={currentUser ? { fullName: currentUser.profile.full_name, email: currentUser.email, role: currentUser.profile.role } : null}
       verifyProducts={verifyProducts}
+      footerCategories={footerCategories}
     >
       {children}
     </ShopChrome>

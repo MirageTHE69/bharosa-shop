@@ -6,17 +6,21 @@ import { ArrowUp, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
 import { TrustSealBadge } from './TrustSealBadge';
 import { useLanguage } from '@/context/LanguageContext';
 import { SUPPORT_EMAIL } from '@/lib/constants';
+import { categoryName } from '@/lib/i18n/category-names';
+import type { Category } from '@/types/database';
 
 interface FooterProps {
   onOpenVerifyModal: () => void;
   onOpenSellerModal: () => void;
+  categories: Category[];
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenVerifyModal,
   onOpenSellerModal,
+  categories,
 }) => {
-  const { t, fontClass } = useLanguage();
+  const { t, lang, fontClass } = useLanguage();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -64,11 +68,11 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="space-y-3">
             <h4 className={`font-semibold text-sm text-white ${fontClass}`}>{t('footer.categoriesHeading')}</h4>
             <ul className={`space-y-2 text-white/60 ${fontClass}`}>
-              <li><Link href="/#categories" className="hover:text-white transition-colors">{t('footer.cat1')}</Link></li>
-              <li><Link href="/#categories" className="hover:text-white transition-colors">{t('footer.cat2')}</Link></li>
-              <li><Link href="/#categories" className="hover:text-white transition-colors">{t('footer.cat3')}</Link></li>
-              <li><Link href="/#categories" className="hover:text-white transition-colors">{t('footer.cat4')}</Link></li>
-              <li><Link href="/#categories" className="hover:text-white transition-colors">{t('footer.cat5')}</Link></li>
+              {categories.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/category/${c.slug}`} className="hover:text-white transition-colors">{categoryName(c, lang)}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -140,7 +144,7 @@ export const Footer: React.FC<FooterProps> = ({
           <p className={fontClass}>© {new Date().getFullYear()} Bharosa Shop Marketplace Pvt Ltd. {t('footer.rightsReserved')}</p>
           <div className={`flex items-center space-x-4 ${fontClass}`}>
             <Link href="/privacy-policy" className="hover:text-white transition-colors">{t('footer.privacyPolicy')}</Link>
-            <Link href="/farmer-agreement#lab-testing" className="hover:text-white transition-colors">{t('footer.labVettingTerms')}</Link>
+            <Link href="/lab-vetting-terms" className="hover:text-white transition-colors">{t('footer.labVettingTerms')}</Link>
           </div>
         </div>
 

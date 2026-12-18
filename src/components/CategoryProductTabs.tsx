@@ -7,6 +7,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { Reveal } from '@/components/Reveal';
 import { useLanguage } from '@/context/LanguageContext';
 import type { Category, ProductWithVendor } from '@/types/database';
+import { categoryName } from '@/lib/i18n/category-names';
 
 interface CategoryProductTabsProps {
   categories: Category[];
@@ -17,7 +18,7 @@ const ALL_TAB = '__all__';
 const MAX_PER_TAB = 8;
 
 export function CategoryProductTabs({ categories, products }: CategoryProductTabsProps) {
-  const { t, fontClass } = useLanguage();
+  const { t, lang, fontClass } = useLanguage();
   const [active, setActive] = useState(ALL_TAB);
   // First paint is handled by <Reveal>; only animate cards in on later tab switches.
   const [hasSwitched, setHasSwitched] = useState(false);
@@ -47,7 +48,7 @@ export function CategoryProductTabs({ categories, products }: CategoryProductTab
 
         {/* Tabs */}
         <Reveal delay={100} className="flex sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6 -mx-4 px-4">
-          {[{ id: ALL_TAB, name_en: t('showcase.all') }, ...tabs].map((tab) => {
+          {[{ id: ALL_TAB, label: t('showcase.all') }, ...tabs.map((c) => ({ id: c.id, label: categoryName(c, lang) }))].map((tab) => {
             const isActive = tab.id === active;
             return (
               <button
@@ -62,7 +63,7 @@ export function CategoryProductTabs({ categories, products }: CategoryProductTab
                     : 'bg-white border-[#E7E0CE] text-[#24291F] hover:border-[#3F7D46] hover:text-[#3F7D46] hover:-translate-y-0.5'
                 }`}
               >
-                {tab.name_en}
+                {tab.label}
               </button>
             );
           })}
@@ -94,7 +95,7 @@ export function CategoryProductTabs({ categories, products }: CategoryProductTab
               href={`/category/${activeCategory.slug}`}
               className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-[#2A5C31] text-[#2A5C31] font-semibold text-sm hover:bg-[#2A5C31] hover:text-white transition-colors"
             >
-              <span className={fontClass}>{t('showcase.viewAll')} {activeCategory.name_en}</span>
+              <span className={fontClass}>{t('showcase.viewAll')} {categoryName(activeCategory, lang)}</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>

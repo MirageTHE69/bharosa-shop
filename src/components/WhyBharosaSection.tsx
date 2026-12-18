@@ -40,7 +40,7 @@ export const WhyBharosaSection: React.FC = () => {
 
         {/* 4 Value Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {VALUE_PROPOSITIONS.map((pillar) => (
+          {VALUE_PROPOSITIONS.map((pillar, i) => (
             <div
               key={pillar.id}
               className="rounded-3xl p-6 bg-white shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 space-y-3"
@@ -49,12 +49,12 @@ export const WhyBharosaSection: React.FC = () => {
                 {getIcon(pillar.icon)}
               </div>
 
-              <h3 className="font-serif-display text-lg font-bold text-[#24291F]">
-                {pillar.titleEn}
+              <h3 className={`font-serif-display text-lg font-bold text-[#24291F] ${fontClass}`}>
+                {t(`why.p${i + 1}.title`)}
               </h3>
 
-              <p className="text-sm text-[#6B7263] leading-relaxed">
-                {pillar.description}
+              <p className={`text-sm text-[#6B7263] leading-relaxed ${fontClass}`}>
+                {t(`why.p${i + 1}.desc`)}
               </p>
             </div>
           ))}

@@ -64,7 +64,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
           {/* Free Shipping Progress Indicator */}
           <div className="bg-[#F4EEE1] px-5 py-3 border-b border-[#E7E0CE] text-xs">
-            {isFreeShipping ? (
+            {items.length === 0 ? (
+              <div className="text-[#6B7263]">Your basket is empty.</div>
+            ) : isFreeShipping ? (
               <div className="flex items-center space-x-1.5 font-semibold text-[#3F7D46]">
                 <Truck className="w-4 h-4" />
                 <span>You qualify for FREE Direct Farm Shipping!</span>

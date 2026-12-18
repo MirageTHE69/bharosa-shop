@@ -91,7 +91,11 @@ export const translations: Dictionary = {
   'hero.featuredBatch': { en: 'Featured Farm Batch', hi: 'विशेष फार्म बैच', gu: 'વિશેષ ફાર્મ બેચ' },
   'hero.labCert': { en: 'Lab Certificate:', hi: 'लैब प्रमाणपत्र:', gu: 'લેબ પ્રમાણપત્ર:' },
   'hero.inspect': { en: 'Inspect', hi: 'जांचें', gu: 'તપાસો' },
-  'hero.farmersCount': { en: '500+ organic farmers', hi: '500+ जैविक किसान', gu: '500+ ઓર્ગેનિક ખેડૂતો' },
+  'hero.farmersCount': {
+    en: 'Verified organic farmers',
+    hi: 'सत्यापित जैविक किसान',
+    gu: 'ચકાસાયેલ ઓર્ગેનિક ખેડૂતો',
+  },
   'hero.farmersVerified': { en: 'verified and partnered', hi: 'सत्यापित एवं साझेदार', gu: 'ચકાસાયેલ અને ભાગીદાર' },
 
   // Trust process
@@ -142,6 +146,27 @@ export const translations: Dictionary = {
   'strip.codTitle': { en: 'Cash on Delivery', hi: 'कैश ऑन डिलीवरी', gu: 'કેશ ઓન ડિલિવરી' },
   'strip.codDesc': { en: 'Pay when it arrives', hi: 'मिलने पर भुगतान करें', gu: 'મળે ત્યારે ચૂકવો' },
 
+  // Product cards, Why Bharosa pillars, customer stories
+  'card.addToCart': { en: 'Add To Cart', hi: 'कार्ट में डालें', gu: 'કાર્ટમાં ઉમેરો' },
+  'card.save': { en: 'Save', hi: 'बचत', gu: 'બચત' },
+  'why.p1.title': { en: 'Pure & Lab-Checked', hi: 'शुद्ध और लैब-जांचित', gu: 'શુદ્ધ અને લેબ-તપાસેલું' },
+  'why.p1.desc': { en: 'Every batch can be sampled and tested in accredited laboratories before it reaches your kitchen.', hi: 'हर बैच का नमूना लेकर आपकी रसोई तक पहुँचने से पहले मान्यता प्राप्त प्रयोगशालाओं में जांच की जा सकती है।', gu: 'દરેક બેચનું સેમ્પલ લઈને તમારા રસોડા સુધી પહોંચે તે પહેલાં માન્ય લેબોરેટરીમાં તપાસ કરી શકાય છે.' },
+  'why.p2.title': { en: 'Local & Fair', hi: 'स्थानीय और उचित', gu: 'સ્થાનિક અને ન્યાયી' },
+  'why.p2.desc': { en: 'Sourced directly from Indian organic farmers, with fair prices and payouts within 7 days of delivery.', hi: 'सीधे भारतीय जैविक किसानों से, उचित दाम और डिलीवरी के 7 दिनों में भुगतान के साथ।', gu: 'સીધા ભારતીય ઓર્ગેનિક ખેડૂતો પાસેથી, યોગ્ય ભાવ અને ડિલિવરીના 7 દિવસમાં ચુકવણી સાથે.' },
+  'why.p3.title': { en: 'Fresh & Transparent', hi: 'ताज़ा और पारदर्शी', gu: 'તાજું અને પારદર્શક' },
+  'why.p3.desc': { en: 'Harvested in small batches and shipped from the farm. Check any batch code for its lab details.', hi: 'छोटे बैच में कटाई और सीधे खेत से भेजा जाता है। किसी भी बैच कोड से उसकी लैब जानकारी देखें।', gu: 'નાના બેચમાં લણણી અને સીધું ખેતરથી મોકલવામાં આવે છે. કોઈપણ બેચ કોડથી તેની લેબ વિગતો જુઓ.' },
+  'why.p4.title': { en: 'Community & Eco-friendly', hi: 'समुदाय और पर्यावरण के अनुकूल', gu: 'સમુદાય અને પર્યાવરણને અનુકૂળ' },
+  'why.p4.desc': { en: 'Supports soil-friendly farming, eco-conscious packaging and rural livelihoods.', hi: 'मिट्टी के अनुकूल खेती, पर्यावरण-सचेत पैकेजिंग और ग्रामीण आजीविका को सहयोग।', gu: 'જમીનને અનુકૂળ ખેતી, પર્યાવરણ-સભાન પેકેજિંગ અને ગ્રામીણ આજીવિકાને સહયોગ.' },
+  'review1.quote': { en: 'The Bilona A2 Gir Ghee smells exactly like the ghee my grandmother used to make in Kolhapur. Scanning the batch code gave us total peace of mind!', hi: 'बिलोना A2 गिर घी की खुशबू बिल्कुल वैसी है जैसा मेरी दादी कोल्हापुर में बनाती थीं। बैच कोड जांचने से हमें पूरी तसल्ली मिली!', gu: 'બિલોના A2 ગીર ઘીની સુગંધ બિલકુલ એવી છે જેવી મારાં દાદી કોલ્હાપુરમાં બનાવતાં. બેચ કોડ તપાસવાથી અમને પૂરો સંતોષ મળ્યો!' },
+  'review1.product': { en: 'A2 Vedic Bilona Ghee', hi: 'A2 वैदिक बिलोना घी', gu: 'A2 વૈદિક બિલોના ઘી' },
+  'review1.city': { en: 'Mumbai', hi: 'मुंबई', gu: 'મુંબઈ' },
+  'review2.quote': { en: 'As a nutritionist, pesticide checks matter a lot for my family. The lab details for the Lakadong turmeric batch were easy to check.', hi: 'एक पोषण विशेषज्ञ के रूप में मेरे परिवार के लिए कीटनाशक जांच बहुत मायने रखती है। लकाडोंग हल्दी के बैच की लैब जानकारी देखना आसान था।', gu: 'એક પોષણ નિષ્ણાત તરીકે મારા પરિવાર માટે જંતુનાશક તપાસ ખૂબ મહત્વની છે. લકાડોંગ હળદરના બેચની લેબ વિગતો જોવી સરળ હતી.' },
+  'review2.product': { en: 'Lakadong High-Curcumin Turmeric', hi: 'लकाडोंग हाई-करक्यूमिन हल्दी', gu: 'લકાડોંગ હાઈ-કરક્યુમિન હળદર' },
+  'review2.city': { en: 'New Delhi', hi: 'नई दिल्ली', gu: 'નવી દિલ્હી' },
+  'review3.quote': { en: 'Directly supporting Wayanad honey gatherers while receiving pure raw unheated forest honey. A wonderful organic platform!', hi: 'वायनाड के शहद संग्रहकर्ताओं को सीधे सहयोग और साथ में शुद्ध, कच्चा, बिना गर्म किया जंगली शहद। शानदार जैविक प्लेटफ़ॉर्म!', gu: 'વાયનાડના મધ એકત્ર કરનારાઓને સીધો સહયોગ અને સાથે શુદ્ધ, કાચું, ગરમ કર્યા વગરનું જંગલી મધ. શાનદાર ઓર્ગેનિક પ્લેટફોર્મ!' },
+  'review3.product': { en: 'Wild Forest Raw Honey', hi: 'जंगली कच्चा शहद', gu: 'જંગલી કાચું મધ' },
+  'review3.city': { en: 'Bengaluru', hi: 'बेंगलुरु', gu: 'બેંગલુરુ' },
+
   // Category-wise product tabs (homepage)
   'showcase.eyebrow': { en: 'Farm Fresh Picks', hi: 'खेत से ताज़ा', gu: 'ખેતરમાંથી તાજું' },
   'showcase.title': { en: 'Shop Products by Category', hi: 'श्रेणी अनुसार उत्पाद', gu: 'કેટેગરી પ્રમાણે ઉત્પાદનો' },
@@ -190,9 +215,9 @@ export const translations: Dictionary = {
     gu: 'ભરોસા શોપ પર તમારા ઓર્ગેનિક ઉત્પાદનો વેચો',
   },
   'vendorCallout.desc': {
-    en: "Join 500+ verified organic farmers already selling on India's most trusted lab-verified marketplace. We handle lab testing logistics and marketing while you get direct access to 45,000+ conscious households.",
-    hi: 'भारत के सबसे भरोसेमंद लैब-सत्यापित बाज़ार पर पहले से बेच रहे 500+ सत्यापित जैविक किसानों से जुड़ें। हम लैब परीक्षण एवं मार्केटिंग संभालते हैं जबकि आपको 45,000+ जागरूक परिवारों तक सीधी पहुंच मिलती है।',
-    gu: 'ભારતના સૌથી વિશ્વસનીય લેબ-ચકાસાયેલ બજાર પર પહેલેથી વેચાણ કરી રહેલા 500+ ચકાસાયેલ ઓર્ગેનિક ખેડૂતો સાથે જોડાઓ. અમે લેબ ટેસ્ટિંગ અને માર્કેટિંગ સંભાળીએ છીએ જ્યારે તમને 45,000+ જાગૃત પરિવારો સુધી સીધી પહોંચ મળે છે.',
+    en: 'Join verified organic farmers selling on a lab-verified marketplace. We handle lab testing logistics and marketing while you reach conscious households across India.',
+    hi: 'लैब-सत्यापित बाज़ार पर बेच रहे सत्यापित जैविक किसानों से जुड़ें। लैब परीक्षण की व्यवस्था और मार्केटिंग हम संभालते हैं, और आप पूरे भारत के जागरूक परिवारों तक पहुँचते हैं।',
+    gu: 'લેબ-ચકાસાયેલ બજાર પર વેચાણ કરતા ચકાસાયેલ ઓર્ગેનિક ખેડૂતો સાથે જોડાઓ. લેબ ટેસ્ટિંગની વ્યવસ્થા અને માર્કેટિંગ અમે સંભાળીએ છીએ, અને તમે સમગ્ર ભારતના જાગૃત પરિવારો સુધી પહોંચો છો.',
   },
   'vendorCallout.benefit1': {
     en: '0% Listing Commission (First 90 Days)',
@@ -216,9 +241,9 @@ export const translations: Dictionary = {
   },
   'vendorCallout.cta': { en: 'Become a Verified Seller', hi: 'सत्यापित विक्रेता बनें', gu: 'ચકાસાયેલ વિક્રેતા બનો' },
   'vendorCallout.footnote': {
-    en: 'Over 500+ organic farmers onboarded across 12 states.',
-    hi: '12 राज्यों में 500+ से अधिक जैविक किसान जुड़ चुके हैं।',
-    gu: '12 રાજ્યોમાં 500+ થી વધુ ઓર્ગેનિક ખેડૂતો જોડાયેલા છે.',
+    en: 'Organic farmers from across India are welcome to apply.',
+    hi: 'पूरे भारत के जैविक किसान आवेदन कर सकते हैं।',
+    gu: 'સમગ્ર ભારતના ઓર્ગેનિક ખેડૂતો અરજી કરી શકે છે.',
   },
 
   // FAQ
@@ -280,9 +305,9 @@ export const translations: Dictionary = {
   },
   'home.storiesEyebrow': { en: 'Customer Stories', hi: 'ग्राहक कहानियाँ', gu: 'ગ્રાહક વાર્તાઓ' },
   'home.storiesTitle': {
-    en: 'Trusted by 45,000+ Kitchens Across India',
-    hi: 'पूरे भारत में 45,000+ रसोई का भरोसा',
-    gu: 'સમગ્ર ભારતમાં 45,000+ રસોડાનો ભરોસો',
+    en: 'What Our Customers Say',
+    hi: 'हमारे ग्राहक क्या कहते हैं',
+    gu: 'અમારા ગ્રાહકો શું કહે છે',
   },
 
   // Farmer agreement — homepage summary section

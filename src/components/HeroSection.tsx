@@ -23,10 +23,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section className="relative min-h-[64vh] sm:min-h-[72vh] flex items-center overflow-hidden bg-[#24291F]">
       <img
-        src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1800&q=80"
+        src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1400&q=65"
         alt="Fresh organic Indian turmeric, spices, and natural grains"
         className="absolute inset-0 w-full h-full object-cover animate-ken-burns"
         loading="eager"
+        fetchPriority="high"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#161911]/90 via-[#161911]/60 to-[#161911]/35" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#161911]/70 via-transparent to-transparent" />

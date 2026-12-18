@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Award, ArrowRight, Star, X } from 'lucide-react';
+import { MapPin, Award, ArrowRight, X } from 'lucide-react';
 import { TrustSealBadge } from './TrustSealBadge';
 import { useAppShell } from '@/context/AppShellContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -88,10 +88,6 @@ export const FeaturedVendorsSection: React.FC<FeaturedVendorsSectionProps> = ({ 
 
                 <div className="pt-1 flex items-center justify-between">
                   <TrustSealBadge size="sm" showLabel={false} />
-                  <div className="flex items-center space-x-1 text-xs font-semibold text-[#24291F]">
-                    <Star className="w-3.5 h-3.5 text-[#C4611E] fill-current" />
-                    <span>{vendor.rating}</span>
-                  </div>
                 </div>
               </div>
 

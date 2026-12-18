@@ -6,7 +6,8 @@ import { connectDB } from '@/lib/db/connect';
 import { Vendor } from '@/lib/db/models/Vendor';
 import { Product } from '@/lib/db/models/Product';
 import { slugify } from '@/lib/slugify';
-import { readProductFields } from '@/lib/actions/product-fields';
+import { DUPLICATE_BATCH_CODE, isDuplicateBatchCode, readProductFields, toProductUpdate } from '@/lib/actions/product-fields';
+import { revalidateCatalog } from '@/lib/data/cache';
 import type { ActionResult } from '@/lib/actions/auth';
 
 // No RLS in this stack — every ownership/status check below is the actual
@@ -38,17 +39,21 @@ export async function createProduct(_prevState: ActionResult, formData: FormData
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      const { batch_code, ...rest } = fields;
       await Product.create({
-        ...fields,
+        ...rest,
+        ...(batch_code ? { batch_code } : {}),
         vendor_id: vendorId,
         slug,
         status: 'pending_review',
         badge: 'Bharosa Verified',
       });
       revalidatePath('/vendor/products');
+      revalidateCatalog();
       return {};
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
+      if (isDuplicateBatchCode(err)) return { error: DUPLICATE_BATCH_CODE };
       if (err?.code === 11000) {
         slug = `${slugify(fields.title)}-${Math.random().toString(36).slice(2, 6)}`;
         continue;
@@ -79,13 +84,20 @@ export async function updateProduct(
     return { error: 'Product not found.' };
   }
 
-  await Product.findByIdAndUpdate(productId, {
-    ...fields,
-    // Editing an approved product sends it back for re-review.
-    status: existing.status === 'approved' ? 'pending_review' : existing.status,
-  });
+  try {
+    await Product.findByIdAndUpdate(productId, {
+      ...toProductUpdate(fields),
+      // Editing an approved product sends it back for re-review.
+      status: existing.status === 'approved' ? 'pending_review' : existing.status,
+    });
+  } catch (err) {
+    if (isDuplicateBatchCode(err)) return { error: DUPLICATE_BATCH_CODE };
+    console.error('updateProduct failed:', err);
+    return { error: 'Could not save product. Please try again.' };
+  }
 
   revalidatePath('/vendor/products');
+  revalidateCatalog();
   return {};
 }
 
@@ -103,5 +115,6 @@ export async function deleteProduct(productId: string): Promise<ActionResult> {
 
   await Product.findByIdAndDelete(productId);
   revalidatePath('/vendor/products');
+  revalidateCatalog();
   return {};
 }

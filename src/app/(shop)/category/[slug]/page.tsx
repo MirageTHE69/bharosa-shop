@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getCategoryBySlug } from '@/lib/data/categories';
-import { getApprovedProducts } from '@/lib/data/products';
+import { getCachedApprovedProducts } from '@/lib/data/cache';
 import { ProductCard } from '@/components/ProductCard';
 import { DEFAULT_PRODUCT_IMAGE } from '@/lib/constants';
 import { toMetaDescription } from '@/lib/site';
@@ -44,7 +44,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const category = await getCategory(slug);
   if (!category) notFound();
 
-  const products = await getApprovedProducts({ categorySlug: slug });
+  const products = await getCachedApprovedProducts({ categorySlug: slug });
 
   return (
     <div className="bg-[#FBF9F4]">

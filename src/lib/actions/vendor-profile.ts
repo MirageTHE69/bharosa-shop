@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { connectDB } from '@/lib/db/connect';
 import { Vendor } from '@/lib/db/models/Vendor';
 import type { ActionResult } from '@/lib/actions/auth';
+import { revalidateCatalog } from '@/lib/data/cache';
 
 export async function updateVendorProfile(
   _prevState: ActionResult,
@@ -32,5 +33,7 @@ export async function updateVendorProfile(
   if (!result) return { error: 'No vendor profile found.' };
 
   revalidatePath('/vendor/profile');
+
+  revalidateCatalog();
   return {};
 }

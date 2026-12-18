@@ -131,15 +131,15 @@ export function HomeClient({ categories, vendors, products }: HomeClientProps) {
                       <Star key={idx} className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>
-                  <p className="text-sm text-[#24291F] leading-relaxed">
-                    &quot;{rev.quote}&quot;
+                  <p className={`text-sm text-[#24291F] leading-relaxed ${fontClass}`}>
+                    &quot;{t(`review${i + 1}.quote`)}&quot;
                   </p>
                   <div className="pt-3 border-t border-[#E7E0CE] flex items-center justify-between text-xs">
                     <div>
                       <span className="font-semibold text-[#24291F]">{rev.name}</span>
-                      <span className="text-[#6B7263]"> ({rev.city})</span>
+                      <span className="text-[#6B7263]"> ({t(`review${i + 1}.city`)})</span>
                     </div>
-                    <span className="font-medium text-[#3F7D46]">{rev.product}</span>
+                    <span className="font-medium text-[#3F7D46]">{t(`review${i + 1}.product`)}</span>
                   </div>
                 </div>
               </Reveal>

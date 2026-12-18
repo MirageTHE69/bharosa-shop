@@ -4,6 +4,7 @@ import Form from 'next/form';
 import { Search } from 'lucide-react';
 import { searchApprovedProducts } from '@/lib/data/products';
 import { getAllCategories } from '@/lib/data/categories';
+import { getCachedActiveCategories } from '@/lib/data/cache';
 import { ProductCard } from '@/components/ProductCard';
 
 interface SearchPageProps {
@@ -27,7 +28,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const categoriesPromise = getAllCategories();
   const [results, categories] = await Promise.all([
     q ? searchApprovedProducts(q, 48, categoriesPromise) : Promise.resolve([]),
-    categoriesPromise,
+    // Only suggest categories that have products in stock.
+    getCachedActiveCategories().catch(() => []),
   ]);
 
   return (

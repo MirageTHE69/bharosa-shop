@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { HomeClient } from '@/components/HomeClient';
-import { getAllCategories } from '@/lib/data/categories';
-import { getVerifiedVendors } from '@/lib/data/vendors';
-import { getApprovedProducts } from '@/lib/data/products';
+import { getCachedActiveCategories, getCachedApprovedProducts, getCachedVerifiedVendors } from '@/lib/data/cache';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -10,9 +8,9 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const [categories, vendors, products] = await Promise.all([
-    getAllCategories(),
-    getVerifiedVendors(8),
-    getApprovedProducts({ limit: 60 }),
+    getCachedActiveCategories(),
+    getCachedVerifiedVendors(8),
+    getCachedApprovedProducts({ limit: 60 }),
   ]);
 
   return (

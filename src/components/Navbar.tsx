@@ -55,75 +55,36 @@ export const Navbar: React.FC<NavbarProps> = ({
   const displayName =
     user?.fullName?.trim().split(/\s+/)[0] || user?.email?.split('@')[0] || t('nav.myAccount');
 
+  const linkClass =
+    'relative py-1 whitespace-nowrap hover:text-[#FFD08A] transition-colors after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-[#F9BD5E] after:transition-transform after:duration-300 hover:after:scale-x-100';
+  const pillClass =
+    'inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-white hover:bg-white/15 transition-colors';
+
   return (
     <header className={`sticky top-0 z-40 w-full border-b border-black/30 transition-all duration-300 ${scrolled ? 'bg-[#24291F]/95 backdrop-blur-md shadow-lg shadow-black/20' : 'bg-[#24291F] shadow-sm'}`}>
-      <div className={`max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${scrolled ? 'h-16 sm:h-20' : 'h-20 sm:h-32'}`}>
-
-        {/* Logo */}
+      {/* Row 1: logo · search (desktop) · account · basket */}
+      <div className={`max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3 lg:gap-6 transition-all duration-300 ${scrolled ? 'h-16 lg:h-[72px]' : 'h-20 lg:h-24'}`}>
         <Link
           href="/"
           className="flex items-center rounded-lg py-1 transition-opacity hover:opacity-90 shrink-0"
           aria-label="Bharosa Shop Home"
         >
-          {/* === NAVBAR LOGO SIZE: change 'h-16 sm:h-28' below to adjust size === */}
           <img
             src="/logo.png"
             alt="Bharosa Shop"
-            className={`w-auto object-contain shrink-0 transition-all duration-300 ${scrolled ? 'h-12 sm:h-16' : 'h-16 sm:h-28'}`}
+            className={`w-auto object-contain shrink-0 transition-all duration-300 ${scrolled ? 'h-12 lg:h-14' : 'h-16 lg:h-[88px]'}`}
           />
         </Link>
 
-        {/* Desktop Search Bar */}
-        <div className="hidden xl:block flex-1 max-w-md mx-4">
+        {/* Desktop search: always roomy, never squeezed by the menu */}
+        <div className="hidden lg:block flex-1 max-w-2xl">
           <Suspense fallback={<SearchBoxFallback placeholder={t('nav.searchPlaceholder')} />}>
             <SearchBox placeholder={t('nav.searchPlaceholder')} />
           </Suspense>
         </div>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden lg:flex items-center space-x-6 text-sm font-medium text-white/90">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="relative py-1 hover:text-[#FFD08A] transition-colors after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-[#F9BD5E] after:transition-transform after:duration-300 hover:after:scale-x-100"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Action CTAs */}
-        <div className="flex items-center space-x-1">
+        <div className="ml-auto flex items-center gap-1 shrink-0">
           <LanguageToggle />
-
-          <button
-            onClick={onOpenVerifyModal}
-            className="hidden lg:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-white font-medium text-sm hover:bg-white/15 transition-colors"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>{t('nav.verifyBatch')}</span>
-          </button>
-
-          {(!user || user.role === 'customer') && (
-            <button
-              onClick={onOpenSellerModal}
-              className="hidden lg:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/35 text-white font-medium text-sm hover:bg-white/15 hover:border-white/60 transition-colors"
-            >
-              <Store className="w-3.5 h-3.5" />
-              <span>{t('nav.sellWithUs')}</span>
-            </button>
-          )}
-
-          {user && (user.role === 'vendor' || user.role === 'admin') && (
-            <Link
-              href={panelHref}
-              className="hidden lg:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/35 text-white font-medium text-sm hover:bg-white/15 hover:border-white/60 transition-colors"
-            >
-              <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>{user.role === 'admin' ? t('nav.admin') : t('nav.myPanel')}</span>
-            </Link>
-          )}
 
           {user ? (
             <div className="hidden lg:flex items-center gap-1">
@@ -141,20 +102,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Settings className="w-4 h-4" />
               </Link>
               <form action={signOut}>
-                <button
-                  type="submit"
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-white/90 font-medium text-sm hover:bg-white/15 transition-colors"
-                >
+                <button type="submit" className={pillClass}>
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{t('nav.signOut')}</span>
                 </button>
               </form>
             </div>
           ) : (
-            <Link
-              href="/auth/sign-in"
-              className="hidden lg:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-white font-medium text-sm hover:bg-white/15 transition-colors"
-            >
+            <Link href="/auth/sign-in" className={`hidden lg:inline-flex ${pillClass}`}>
               <User className="w-3.5 h-3.5" />
               <span>{t('nav.signIn')}</span>
             </Link>
@@ -193,8 +148,39 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile/Tablet Search Bar (shown until the desktop search bar takes over at xl:) */}
-      <div className="xl:hidden px-4 pb-3">
+      {/* Row 2 (desktop): menu links and actions on their own slim bar */}
+      <div className="hidden lg:block border-t border-white/10">
+        <div className="max-w-[1600px] mx-auto px-8 h-11 flex items-center justify-between text-sm font-medium text-white/90">
+          <nav className="flex items-center gap-7">
+            {navLinks.map((link) => (
+              <Link key={link.href} href={link.href} className={linkClass}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <button onClick={onOpenVerifyModal} className={pillClass}>
+              <ShieldCheck className="w-4 h-4" />
+              <span>{t('nav.verifyBatch')}</span>
+            </button>
+            {(!user || user.role === 'customer') && (
+              <button onClick={onOpenSellerModal} className={`${pillClass} border border-white/35 hover:border-white/60`}>
+                <Store className="w-3.5 h-3.5" />
+                <span>{t('nav.sellWithUs')}</span>
+              </button>
+            )}
+            {user && (user.role === 'vendor' || user.role === 'admin') && (
+              <Link href={panelHref} className={`${pillClass} border border-white/35 hover:border-white/60`}>
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>{user.role === 'admin' ? t('nav.admin') : t('nav.myPanel')}</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile / tablet search bar */}
+      <div className="lg:hidden px-4 pb-3">
         <Suspense fallback={<SearchBoxFallback placeholder={t('nav.searchPlaceholderMobile')} />}>
           <SearchBox placeholder={t('nav.searchPlaceholderMobile')} onNavigate={() => setMobileMenuOpen(false)} />
         </Suspense>

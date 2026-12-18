@@ -83,7 +83,19 @@ export async function signIn(_prevState: ActionResult, formData: FormData): Prom
     return { error: SERVER_TROUBLE };
   }
 
-  redirect(localRedirect(redirectTo));
+  // Farmers and admins signing in from the plain sign-in page go to their panel.
+  let destination = localRedirect(redirectTo);
+  if (destination === '/') {
+    try {
+      await connectDB();
+      const account = await User.findOne({ email }).select('role').lean<{ role?: string }>();
+      if (account?.role === 'admin') destination = '/admin/dashboard';
+      else if (account?.role === 'vendor') destination = '/vendor/dashboard';
+    } catch {
+      // Fall back to the homepage if the role can't be read.
+    }
+  }
+  redirect(destination);
 }
 
 export async function signOut() {

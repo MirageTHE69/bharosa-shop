@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Package, PlusCircle, UserCircle, Home, ShoppingBag, Settings } from 'lucide-react';
+import { LayoutDashboard, Package, PlusCircle, UserCircle, Home, ShoppingBag, Settings, LogOut } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
+import { signOut } from '@/lib/actions/auth';
 import { getOwnVendor } from '@/lib/data/vendors';
 
 const navItems = [
@@ -41,10 +42,18 @@ export default async function VendorLayout({ children }: { children: React.React
               Bharosa <span className="text-white/60 font-sans-body text-sm font-normal">Vendor Panel</span>
             </span>
           </Link>
+          <div className="flex items-center gap-5">
           <Link href="/" className="text-sm text-white/70 hover:text-white flex items-center space-x-1.5">
             <Home className="w-4 h-4" />
             <span className="hidden sm:inline">Back to Store</span>
           </Link>
+          <form action={signOut}>
+            <button type="submit" className="text-sm text-white/70 hover:text-white flex items-center space-x-1.5">
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          </form>
+          </div>
         </div>
       </header>
 

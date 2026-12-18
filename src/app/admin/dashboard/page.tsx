@@ -15,7 +15,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6">
       <h1 className="font-serif-display text-2xl font-bold text-[#24291F]">Admin Dashboard</h1>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Orders to fulfil"
           value={orderStats.toFulfil}
@@ -24,7 +24,8 @@ export default async function AdminDashboardPage() {
           highlight={orderStats.toFulfil > 0}
         />
         <StatCard label="Online payments pending" value={orderStats.awaitingPayment} icon={CreditCard} href="/admin/orders?payment=pending" />
-        <StatCard label={`Paid revenue · ${orderStats.total} orders`} value={formatINR(orderStats.paidRevenue)} icon={IndianRupee} href="/admin/orders" />
+        <StatCard label="Paid revenue (online + cash received)" value={formatINR(orderStats.paidRevenue)} icon={IndianRupee} href="/admin/orders" />
+        <StatCard label={orderStats.total === 1 ? 'Total order' : 'Total orders'} value={orderStats.total} icon={ShoppingBag} href="/admin/orders" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

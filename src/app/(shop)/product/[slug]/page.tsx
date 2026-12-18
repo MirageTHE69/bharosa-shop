@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, MapPin, Calendar, Award } from 'lucide-react';
-import { getProductBySlug } from '@/lib/data/products';
+import { getCachedProductBySlug } from '@/lib/data/cache';
 import { TrustSealBadge } from '@/components/TrustSealBadge';
 import { AddToCartButton } from '@/components/AddToCartButton';
 import { DEFAULT_PRODUCT_IMAGE } from '@/lib/constants';
@@ -14,7 +14,7 @@ interface ProductPageProps {
 }
 
 // Deduplicates the lookup shared by generateMetadata and the page render.
-const getProduct = cache(getProductBySlug);
+const getProduct = cache(getCachedProductBySlug);
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;

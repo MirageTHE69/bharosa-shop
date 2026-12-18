@@ -200,7 +200,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
           {/* Modal Footer Actions */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <p className="text-xs text-[#6B7263]">
-              All Bharosa lab reports are cryptographically signed by accredited third-party NABL testing centers.
+              Lab details are shown as recorded for each batch and reviewed by the Bharosa team before the product goes live.
             </p>
 
             <button

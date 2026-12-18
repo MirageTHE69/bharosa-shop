@@ -19,6 +19,7 @@ export function OrderAdminActions({
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const options = NEXT[status] ?? [];
+  const unpaidOnline = paymentMethod === 'razorpay' && paymentStatus !== 'paid';
 
   const run = (fn: () => Promise<{ error?: string }>) => {
     setError(null);
@@ -31,6 +32,11 @@ export function OrderAdminActions({
 
   return (
     <div className="space-y-3">
+      {unpaidOnline && status !== 'cancelled' && (
+        <p className="text-xs font-semibold text-[#8A5200] bg-[#FFF4E5] border border-[#F5D7A8] rounded-xl px-3 py-2">
+          Payment not received yet. Confirm or ship this order only after the online payment shows as paid.
+        </p>
+      )}
       {options.length > 0 && (
         <>
           <input
@@ -45,7 +51,13 @@ export function OrderAdminActions({
               <button
                 key={s}
                 disabled={pending}
-                onClick={() => run(() => adminSetOrderStatus(orderId, s, note))}
+                onClick={() => {
+                  if (
+                    paymentMethod === 'razorpay' && paymentStatus !== 'paid' && s !== 'cancelled' &&
+                    !window.confirm('This online order has NOT been paid yet. Do you still want to mark it as ' + s + '?')
+                  ) return;
+                  run(() => adminSetOrderStatus(orderId, s, note));
+                }}
                 className={`px-4 py-2 rounded-full text-sm font-semibold capitalize disabled:opacity-60 transition-colors ${
                   s === 'cancelled' ? 'border border-red-200 text-red-600 hover:bg-red-50' : 'bg-[#2A5C31] hover:bg-[#1F4725] text-white'
                 }`}

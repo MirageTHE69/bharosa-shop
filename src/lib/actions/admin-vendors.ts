@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { connectDB } from '@/lib/db/connect';
 import { Vendor } from '@/lib/db/models/Vendor';
 import type { ActionResult } from '@/lib/actions/auth';
+import { revalidateCatalog } from '@/lib/data/cache';
 
 async function requireAdmin() {
   const session = await auth();
@@ -43,6 +44,7 @@ export async function adminUpdateVendor(
   if (!vendor) return { error: 'Vendor not found.' };
 
   revalidatePath('/admin/vendors');
+  revalidateCatalog();
   revalidatePath(`/admin/vendors/${vendorId}`);
   revalidatePath('/');
   revalidatePath(`/farmer/${vendor.slug}`);
@@ -70,6 +72,7 @@ export async function approveVendor(
   if (!vendor) return { error: 'Vendor not found.' };
 
   revalidatePath('/admin/vendors');
+  revalidateCatalog();
   revalidatePath(`/admin/vendors/${vendorId}`);
   return {};
 }
@@ -94,6 +97,7 @@ export async function rejectVendor(
   if (!vendor) return { error: 'Vendor not found.' };
 
   revalidatePath('/admin/vendors');
+  revalidateCatalog();
   revalidatePath(`/admin/vendors/${vendorId}`);
   return {};
 }
