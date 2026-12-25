@@ -6,6 +6,11 @@ export const LANGUAGES: { code: Lang; label: string; nativeLabel: string }[] = [
   { code: 'gu', label: 'ગુજરાતી', nativeLabel: 'ગુજ' },
 ];
 
+// Languages offered in the site's language menu. Gujarati is held back until
+// product titles and descriptions are translated (the Farmer Agreement keeps its
+// own Gujarati version).
+export const SITE_LANGUAGES = LANGUAGES.filter((l) => l.code !== 'gu');
+
 type Dictionary = Record<string, Record<Lang, string>>;
 
 export const translations: Dictionary = {
@@ -166,6 +171,10 @@ export const translations: Dictionary = {
   'review3.quote': { en: 'Directly supporting Wayanad honey gatherers while receiving pure raw unheated forest honey. A wonderful organic platform!', hi: 'वायनाड के शहद संग्रहकर्ताओं को सीधे सहयोग और साथ में शुद्ध, कच्चा, बिना गर्म किया जंगली शहद। शानदार जैविक प्लेटफ़ॉर्म!', gu: 'વાયનાડના મધ એકત્ર કરનારાઓને સીધો સહયોગ અને સાથે શુદ્ધ, કાચું, ગરમ કર્યા વગરનું જંગલી મધ. શાનદાર ઓર્ગેનિક પ્લેટફોર્મ!' },
   'review3.product': { en: 'Wild Forest Raw Honey', hi: 'जंगली कच्चा शहद', gu: 'જંગલી કાચું મધ' },
   'review3.city': { en: 'Bengaluru', hi: 'बेंगलुरु', gu: 'બેંગલુરુ' },
+
+  'newsletter.already': { en: 'You are already subscribed. Thank you!', hi: 'आप पहले से सदस्य हैं। धन्यवाद!', gu: 'તમે પહેલેથી સભ્ય છો. આભાર!' },
+  'newsletter.invalid': { en: 'Please enter a valid email address.', hi: 'कृपया सही ईमेल पता लिखें।', gu: 'કૃપા કરીને સાચું ઇમેઇલ સરનામું લખો.' },
+  'newsletter.error': { en: 'Could not subscribe right now. Please try again.', hi: 'अभी सदस्यता नहीं हो सकी। कृपया फिर से प्रयास करें।', gu: 'હમણાં સભ્યપદ થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.' },
 
   // Category-wise product tabs (homepage)
   'showcase.eyebrow': { en: 'Farm Fresh Picks', hi: 'खेत से ताज़ा', gu: 'ખેતરમાંથી તાજું' },

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/lib/auth';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/db/models/Order';
-import { markCodPaid, updateOrderStatus } from '@/lib/orders';
+import { getOrderById, markCodPaid, updateOrderStatus } from '@/lib/orders';
 import type { ActionResult } from '@/lib/actions/auth';
 
 async function requireAdmin() {
@@ -18,6 +18,12 @@ export async function adminSetOrderStatus(orderId: string, status: string, note:
   if (status === 'cancelled' && !trimmed) return { error: 'Please give a reason for cancelling.' };
 
   try {
+    // Online orders can only move forward once Razorpay has confirmed payment.
+    const order = await getOrderById(orderId);
+    if (!order) return { error: 'Order not found.' };
+    if (order.paymentMethod === 'razorpay' && order.paymentStatus !== 'paid' && status !== 'cancelled') {
+      return { error: 'This online order has not been paid. It can only be confirmed, shipped or delivered after the payment is received.' };
+    }
     await updateOrderStatus(orderId, status as OrderStatus, trimmed || null);
   } catch (err) {
     console.error('Order status update failed:', err);

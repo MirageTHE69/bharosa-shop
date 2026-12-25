@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowUp, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
 import { TrustSealBadge } from './TrustSealBadge';
+import { NewsletterForm } from './NewsletterForm';
 import { useLanguage } from '@/context/LanguageContext';
 import { SUPPORT_EMAIL } from '@/lib/constants';
 import { categoryName } from '@/lib/i18n/category-names';
@@ -112,20 +113,7 @@ export const Footer: React.FC<FooterProps> = ({
               {t('footer.connectDesc')}
             </p>
 
-            <form onSubmit={(e) => { e.preventDefault(); alert(t('footer.subscribed')); }} className="flex space-x-1.5">
-              <input
-                type="email"
-                placeholder={t('footer.emailPlaceholder')}
-                required
-                className="w-full px-3 py-1.5 rounded-lg bg-white border border-transparent text-xs text-[#24291F] focus:ring-2 focus:ring-[#3F7D46] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="px-3 py-1.5 bg-[#C4611E] text-white text-xs font-semibold rounded-lg hover:bg-[#A84E15] transition-colors shrink-0"
-              >
-                <span className={fontClass}>{t('footer.join')}</span>
-              </button>
-            </form>
+            <NewsletterForm />
 
             <button
               onClick={scrollToTop}

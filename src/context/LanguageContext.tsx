@@ -25,7 +25,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     // across every translated node on the page.
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'en' || stored === 'hi' || stored === 'gu') {
+      // Gujarati is not offered on the site yet; anyone who had it falls back to English.
+      if (stored === 'en' || stored === 'hi') {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setLangState(stored);
       }

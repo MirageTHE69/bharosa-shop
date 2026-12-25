@@ -34,7 +34,7 @@ export function OrderAdminActions({
     <div className="space-y-3">
       {unpaidOnline && status !== 'cancelled' && (
         <p className="text-xs font-semibold text-[#8A5200] bg-[#FFF4E5] border border-[#F5D7A8] rounded-xl px-3 py-2">
-          Payment not received yet. Confirm or ship this order only after the online payment shows as paid.
+          Payment not received yet. This online order can only be confirmed, shipped or delivered after the payment is received. You can still cancel it.
         </p>
       )}
       {options.length > 0 && (
@@ -50,15 +50,10 @@ export function OrderAdminActions({
             {options.map((s) => (
               <button
                 key={s}
-                disabled={pending}
-                onClick={() => {
-                  if (
-                    paymentMethod === 'razorpay' && paymentStatus !== 'paid' && s !== 'cancelled' &&
-                    !window.confirm('This online order has NOT been paid yet. Do you still want to mark it as ' + s + '?')
-                  ) return;
-                  run(() => adminSetOrderStatus(orderId, s, note));
-                }}
-                className={`px-4 py-2 rounded-full text-sm font-semibold capitalize disabled:opacity-60 transition-colors ${
+                disabled={pending || (unpaidOnline && s !== 'cancelled')}
+                onClick={() => run(() => adminSetOrderStatus(orderId, s, note))}
+                title={unpaidOnline && s !== 'cancelled' ? 'Available once the online payment is received' : undefined}
+                className={`px-4 py-2 rounded-full text-sm font-semibold capitalize disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
                   s === 'cancelled' ? 'border border-red-200 text-red-600 hover:bg-red-50' : 'bg-[#2A5C31] hover:bg-[#1F4725] text-white'
                 }`}
               >

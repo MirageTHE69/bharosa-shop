@@ -20,30 +20,43 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
   const [customInputCode, setCustomInputCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  // Products found through the server lookup (codes outside the preloaded list).
+  const [looked, setLooked] = useState<ProductWithVendor[]>([]);
+  const known = [...products, ...looked];
 
   if (!isOpen) return null;
 
   const currentProduct = notFound
     ? null
-    : products.find((p) => p.batch_code === selectedBatchCode) ?? products[0];
+    : known.find((p) => p.batch_code === selectedBatchCode) ?? products[0];
 
-  const handleLookup = (e: React.FormEvent) => {
+  const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customInputCode.trim()) return;
+    const code = customInputCode.trim();
+    if (!code) return;
 
     setIsVerifying(true);
-    setTimeout(() => {
-      setIsVerifying(false);
-      const match = products.find(
-        (p) => p.batch_code?.toLowerCase() === customInputCode.trim().toLowerCase()
-      );
-      if (match?.batch_code) {
-        setSelectedBatchCode(match.batch_code);
-        setNotFound(false);
-      } else {
-        setNotFound(true);
+    let match = known.find((p) => p.batch_code?.toLowerCase() === code.toLowerCase()) ?? null;
+    if (!match) {
+      // Not among the preloaded products: check the whole catalogue.
+      try {
+        const res = await fetch(`/api/verify-batch?code=${encodeURIComponent(code)}`);
+        if (res.ok) {
+          match = (await res.json()).product as ProductWithVendor;
+          const found = match;
+          setLooked((prev) => (prev.some((p) => p.id === found.id) ? prev : [...prev, found]));
+        }
+      } catch {
+        // Network error: treated as not found below.
       }
-    }, 400);
+    }
+    setIsVerifying(false);
+    if (match?.batch_code) {
+      setSelectedBatchCode(match.batch_code);
+      setNotFound(false);
+    } else {
+      setNotFound(true);
+    }
   };
 
   return (

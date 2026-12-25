@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Languages, Check } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { LANGUAGES } from '@/lib/i18n/translations';
+import { SITE_LANGUAGES as LANGUAGES } from '@/lib/i18n/translations';
 
 export function LanguageToggle() {
   const { lang, setLang, t } = useLanguage();

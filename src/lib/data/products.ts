@@ -209,3 +209,28 @@ export async function getProductByIdForAdmin(id: string): Promise<ProductWithVen
     return null;
   }
 }
+
+// Batch Verifier lookup across the whole catalogue (approved products of
+// verified farmers, hidden test items included). Case-insensitive.
+export async function getApprovedProductByBatchCode(code: string): Promise<ProductWithVendor | null> {
+  const clean = code.trim().slice(0, 40);
+  if (!clean) return null;
+  try {
+    const conn = await connectDB();
+    if (!conn) return null;
+    const doc = await ProductModel.findOne({
+      status: 'approved',
+      batch_code: new RegExp(`^${clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    })
+      .populate(VENDOR_POPULATE)
+      .populate(CATEGORY_POPULATE)
+      .lean();
+    if (!doc) return null;
+    if ((doc.vendor_id as unknown as { status: string } | null)?.status !== 'verified') return null;
+    return serializeProductWithVendor(doc);
+  } catch (err) {
+    rethrowIfDatabaseDown(err);
+    console.error(`Error looking up batch code "${clean}":`, err);
+    return null;
+  }
+}
